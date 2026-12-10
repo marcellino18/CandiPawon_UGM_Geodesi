@@ -3,28 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Candi Pawon | Visualisasi 3D SketchUp</title>
-  <meta name="description" content="Visualisasi 3D interaktif Candi Pawon hasil pemodelan SketchUp.">
+  <title>Candi Pawon · Geodesi UGM | Visualisasi 3D</title>
+  <meta name="description" content="Visualisasi 3D Candi Pawon: model SketchUp, interior, point cloud LAS, dan hasil uji akurasi. Skripsi Teknik Geodesi UGM.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
   <script type="module" src="vendor/model-viewer.min.js"></script>
+  <script src="vendor/pointcloud.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
 
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="brand" href="#model">Candi Pawon</a>
+      <a class="brand" href="#model">Candi Pawon <span class="brand-sub">Geodesi UGM</span></a>
       <nav class="nav-links" aria-label="Navigasi utama">
         <a href="#model">Model 3D</a>
-        <a href="#tentang">Tentang</a>
-        <a href="#detail">Detail</a>
+        <a href="#interior">Interior</a>
+        <a href="#pointcloud">Point Cloud</a>
+        <a href="#akurasi">Akurasi</a>
+        <a href="#foto">Foto</a>
+        <a href="#lokasi">Lokasi</a>
       </nav>
     </div>
   </header>
 
   <main>
+    <!-- MODEL UTAMA + ALAT UKUR -->
     <section id="model" class="wrap section-model">
-      <div class="viewer-card">
+      <div class="viewer-card" id="card-main">
         <model-viewer
           id="viewer"
           alt="Model 3D Candi Pawon hasil visualisasi SketchUp"
@@ -37,116 +44,154 @@
           camera-orbit="30deg 70deg auto"
           interaction-prompt="auto">
         </model-viewer>
+        <svg id="measure-svg" class="measure-svg" aria-hidden="true"></svg>
         <div id="status" class="status" role="status">Memuat model…</div>
         <p id="error" class="error" hidden>Model belum bisa dimuat. Jalankan lewat <code>jalankan.bat</code>, jangan buka file HTML langsung.</p>
+        <div id="measure-badge" class="measure-badge" hidden>Mode ukur aktif</div>
       </div>
 
       <div class="controls">
         <button id="q-detail" class="btn btn-primary" type="button" aria-pressed="false">Detail tinggi</button>
         <button id="q-ringan" class="btn btn-primary" type="button" aria-pressed="false">Ringan</button>
+        <button id="btn-measure" class="btn btn-primary" type="button" aria-pressed="false">Ukur</button>
         <button id="btn-rotate" class="btn btn-primary" type="button" aria-pressed="true">Putar otomatis</button>
         <button id="btn-reset" class="btn btn-ghost" type="button">Reset tampilan</button>
       </div>
       <p class="hint">Geser untuk memutar, scroll atau cubit untuk zoom. Detail tinggi (± 94 MB) cocok untuk laptop dengan WiFi bagus, Ringan (± 39 MB) lebih enak di HP.</p>
+
+      <div id="measure-panel" class="measure-panel" hidden>
+        <div class="measure-head">
+          <strong>Pengukuran</strong>
+          <button id="measure-clear" class="btn-link" type="button">Hapus semua</button>
+        </div>
+        <p id="measure-hint" class="measure-hint">Ketuk atau klik dua titik pada permukaan model untuk mengukur jarak lurus (skala meter asli).</p>
+        <ul id="measure-list" class="measure-list"></ul>
+        <p class="measure-note">Hasil ukur mengikuti skala model SketchUp. Ketelitiannya bergantung pada ketelitian model dan titik yang dipilih, dan sedikit berbeda antara versi Detail dan Ringan.</p>
+      </div>
     </section>
 
+    <!-- TENTANG -->
     <section id="tentang" class="wrap section-text">
+      <p class="eyebrow">Skripsi · Teknik Geodesi UGM</p>
       <h1>Candi Pawon</h1>
-      <p>Candi Pawon adalah candi Buddha di Magelang, Jawa Tengah, yang berdiri di antara Candi Mendut dan Candi Borobudur. Halaman ini menampilkan hasil pemodelan 3D candi tersebut dari SketchUp. Putar, zoom, dan telusuri bagian relief serta bentuk bangunannya dari berbagai sisi.</p>
+      <p>Candi Pawon adalah candi Buddha di Magelang, Jawa Tengah, yang berdiri di antara Candi Mendut dan Candi Borobudur. Halaman ini menampilkan hasil pemodelan 3D candi tersebut dari SketchUp, lengkap dengan interior, point cloud, hasil uji akurasi, dan dokumentasi lapangan.</p>
+      <div class="cards cards-3">
+        <div class="card"><span class="card-label">Software</span><span class="card-value">SketchUp</span></div>
+        <div class="card"><span class="card-label">Format data</span><span class="card-value">GLB · LAS</span></div>
+        <div class="card"><span class="card-label">Instansi</span><span class="card-value">Geodesi UGM</span></div>
+      </div>
     </section>
 
-    <section id="detail" class="wrap section-info">
-      <div class="cards">
-        <div class="card">
-          <span class="card-label">Software</span>
-          <span class="card-value">SketchUp</span>
+    <!-- INTERIOR -->
+    <section id="interior" class="wrap section-block">
+      <h2>Interior 3D</h2>
+      <p class="lead">Lihat bagian dalam candi dari model SketchUp. Zoom mendekat, lalu geser dengan dua jari atau klik kanan untuk berpindah posisi di dalam ruangan.</p>
+      <div class="viewer-card viewer-card-sm">
+        <model-viewer id="viewer-interior" alt="Model 3D interior Candi Pawon" camera-controls touch-action="pan-y" exposure="1.1" shadow-intensity="0" interaction-prompt="none"></model-viewer>
+        <div id="interior-empty" class="empty-state">
+          <strong>Interior segera ditambahkan</strong>
+          <span>Model bagian dalam candi belum diunggah.</span>
         </div>
-        <div class="card">
-          <span class="card-label">Format</span>
-          <span class="card-value">GLB</span>
+        <div id="interior-status" class="status" role="status" hidden>Memuat interior…</div>
+      </div>
+      <div class="controls" id="interior-controls" hidden>
+        <button id="int-wide" class="btn btn-primary" type="button" aria-pressed="false">Sudut lebar</button>
+        <button id="int-rotate" class="btn btn-primary" type="button" aria-pressed="false">Putar otomatis</button>
+        <button id="int-reset" class="btn btn-ghost" type="button">Reset tampilan</button>
+      </div>
+    </section>
+
+    <!-- POINT CLOUD -->
+    <section id="pointcloud" class="wrap section-block">
+      <h2>Point cloud (.LAS)</h2>
+      <p class="lead">Data point cloud hasil pengukuran ditampilkan langsung di browser. Kamu juga bisa membuka file .las sendiri, filenya dibaca di perangkatmu dan tidak diunggah ke mana pun.</p>
+      <div class="viewer-card viewer-card-sm">
+        <div id="pc-view" class="pc-view"></div>
+        <div id="pc-empty" class="empty-state">
+          <strong>Point cloud segera ditambahkan</strong>
+          <span>Belum ada file .las di web ini. Kamu bisa mencoba dengan tombol Buka file .las di bawah.</span>
         </div>
-        <div class="card">
-          <span class="card-label">Pembuat</span>
-          <span class="card-value">Nama tim</span>
+        <div id="pc-status" class="status" role="status" hidden></div>
+      </div>
+      <div class="controls">
+        <button id="pc-open" class="btn btn-primary" type="button" aria-pressed="false">Buka file .las</button>
+        <input id="pc-file" type="file" accept=".las,.LAS" hidden>
+        <select id="pc-mode" class="select" aria-label="Warna titik" disabled>
+          <option value="rgb">Warna asli (RGB)</option>
+          <option value="tinggi">Berdasarkan ketinggian</option>
+          <option value="intensitas">Intensitas</option>
+        </select>
+        <label class="range"><span>Ukuran titik</span><input id="pc-size" type="range" min="1" max="6" step="0.5" value="2" disabled></label>
+        <button id="pc-reset" class="btn btn-ghost" type="button" disabled>Reset tampilan</button>
+      </div>
+      <p id="pc-info" class="hint" hidden></p>
+    </section>
+
+    <!-- AKURASI -->
+    <section id="akurasi" class="wrap section-block">
+      <h2>Akurasi</h2>
+      <p class="lead">Hasil uji ketelitian model terhadap pengukuran lapangan.</p>
+      <div class="acc-grid">
+        <div class="card acc-card">
+          <span class="card-label">Total Station Check Distance</span>
+          <span class="acc-title">RMSE 3D</span>
+          <span class="acc-value" id="acc-ts">—</span>
+        </div>
+        <div class="card acc-card">
+          <span class="card-label">Taped dimension check</span>
+          <span class="acc-title">RMSE Horizontal &amp; Vertical</span>
+          <div class="acc-pair">
+            <div><span class="acc-sub">Horizontal</span><span class="acc-value" id="acc-h">—</span></div>
+            <div><span class="acc-sub">Vertikal</span><span class="acc-value" id="acc-v">—</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOTO LAPANGAN -->
+    <section id="foto" class="wrap section-block">
+      <h2>Foto lapangan</h2>
+      <p class="lead">Dokumentasi kegiatan pengukuran di lokasi.</p>
+      <div id="galeri" class="galeri"></div>
+      <div id="galeri-empty" class="empty-state empty-inline">
+        <strong>Foto lapangan segera ditambahkan</strong>
+        <span>Dokumentasi pengukuran akan tampil di sini.</span>
+      </div>
+    </section>
+
+    <!-- LOKASI -->
+    <section id="lokasi" class="wrap section-block">
+      <h2>Lokasi</h2>
+      <p class="lead">Candi Pawon, Magelang, Jawa Tengah.</p>
+      <div class="viewer-card map-card">
+        <iframe id="peta" title="Peta lokasi Candi Pawon" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+      <div class="controls">
+        <a id="maps-link" class="btn btn-primary" aria-pressed="true" href="https://maps.app.goo.gl/9mHMTqoHQZkLXtHi9" target="_blank" rel="noopener">Buka di Google Maps</a>
+      </div>
+    </section>
+
+    <!-- PEMBUAT -->
+    <section id="pembuat" class="wrap section-block section-last">
+      <h2>Pembuat</h2>
+      <div class="maker">
+        <div class="avatar" id="avatar" aria-hidden="true"><span id="avatar-initials">MM</span><img id="avatar-img" alt="" hidden></div>
+        <div>
+          <div class="maker-name" id="maker-name">Mario Marcellino</div>
+          <div class="maker-sub">Mahasiswa Teknik Geodesi, Universitas Gadjah Mada</div>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="wrap">Nama mata kuliah · Teknik Geofisika ITS · 2026</div>
+    <div class="wrap">Skripsi · Mario Marcellino · Teknik Geodesi UGM · 2026</div>
   </footer>
 
-  <script>
-    var viewer = document.getElementById('viewer');
-    var statusEl = document.getElementById('status');
-    var errorEl = document.getElementById('error');
-    var btnRotate = document.getElementById('btn-rotate');
-    var btnReset = document.getElementById('btn-reset');
-    var btnDetail = document.getElementById('q-detail');
-    var btnRingan = document.getElementById('q-ringan');
-    var startOrbit = viewer.getAttribute('camera-orbit');
-    var MODELS = { detail: 'model/candi-detail.glb', ringan: 'model/candi-ringan.glb' };
-    var current = null;
-
-    function pickDefault() {
-      var small = window.matchMedia('(max-width: 820px)').matches ||
-                  window.matchMedia('(pointer: coarse)').matches ||
-                  (navigator.deviceMemory && navigator.deviceMemory <= 4);
-      return small ? 'ringan' : 'detail';
-    }
-
-    function setQuality(q) {
-      if (q === current) { return; }
-      current = q;
-      btnDetail.setAttribute('aria-pressed', String(q === 'detail'));
-      btnRingan.setAttribute('aria-pressed', String(q === 'ringan'));
-      errorEl.hidden = true;
-      statusEl.hidden = false;
-      statusEl.textContent = 'Memuat model…';
-      viewer.src = MODELS[q];
-    }
-
-    // Dekoder meshopt (file lokal) harus diatur sebelum model pertama dimuat.
-    customElements.whenDefined('model-viewer').then(function () {
-      var El = customElements.get('model-viewer');
-      El.meshoptDecoderLocation = new URL('vendor/meshopt_decoder.js', location.href).href;
-      var saved = null;
-      try { saved = localStorage.getItem('kualitas'); } catch (e) {}
-      setQuality(MODELS[saved] ? saved : pickDefault());
-    });
-
-    viewer.addEventListener('progress', function (ev) {
-      var p = ev.detail && ev.detail.totalProgress;
-      if (typeof p === 'number' && p < 1) {
-        statusEl.textContent = 'Memuat model… ' + Math.round(p * 100) + '%';
-      }
-    });
-    viewer.addEventListener('load', function () { statusEl.hidden = true; });
-    viewer.addEventListener('error', function () {
-      statusEl.hidden = true;
-      errorEl.hidden = false;
-    });
-
-    function choose(q) {
-      try { localStorage.setItem('kualitas', q); } catch (e) {}
-      setQuality(q);
-    }
-    btnDetail.addEventListener('click', function () { choose('detail'); });
-    btnRingan.addEventListener('click', function () { choose('ringan'); });
-
-    btnRotate.addEventListener('click', function () {
-      var on = btnRotate.getAttribute('aria-pressed') !== 'true';
-      btnRotate.setAttribute('aria-pressed', String(on));
-      if (on) { viewer.setAttribute('auto-rotate', ''); }
-      else { viewer.removeAttribute('auto-rotate'); }
-    });
-
-    btnReset.addEventListener('click', function () {
-      viewer.cameraOrbit = startOrbit;
-      viewer.fieldOfView = 'auto';
-      viewer.jumpCameraToGoal();
-    });
-  </script>
+  <dialog id="lightbox" class="lightbox">
+    <button id="lb-close" class="lb-close" type="button" aria-label="Tutup">×</button>
+    <img id="lb-img" alt="">
+    <p id="lb-cap"></p>
+  </dialog>
 </body>
 </html>

@@ -1,0 +1,3 @@
+Taruh foto lapangan di folder ini dengan nama berurutan: 1.jpg, 2.jpg, 3.jpg, dst.
+Web mendeteksinya otomatis. Sebaiknya perkecil dulu tiap foto (lebar 1600 px, sekitar 300 sampai 800 KB).
+Kalau mau nama atau keterangan sendiri, isi daftar fotoLapangan di config.js.

@@ -1,0 +1,3 @@
+Taruh file point cloud di folder ini dengan nama: candi-pawon.las
+Batas GitHub 100 MB per file. Kalau lebih besar, pengunjung tetap bisa membukanya lewat tombol "Buka file .las".
+File .laz (terkompresi) belum didukung, simpan sebagai .las.

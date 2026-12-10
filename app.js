@@ -1,0 +1,357 @@
+(function () {
+  'use strict';
+  var S = window.SITE || {};
+  function $(id) { return document.getElementById(id); }
+  function exists(url) {
+    return fetch(url, { method: 'HEAD', cache: 'no-store' })
+      .then(function (r) { return r.ok; })
+      .catch(function () { return false; });
+  }
+  function onNear(el, fn) {
+    if (!('IntersectionObserver' in window)) { fn(); return; }
+    var done = false;
+    var io = new IntersectionObserver(function (es) {
+      if (!done && es.some(function (e) { return e.isIntersecting; })) { done = true; io.disconnect(); fn(); }
+    }, { rootMargin: '600px 0px' });
+    io.observe(el);
+  }
+  function fmtLen(m) {
+    if (m < 1) return (m * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' cm';
+    return m.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
+  }
+
+  /* ========== model-viewer: dekoder meshopt lokal ========== */
+  var viewerReady = customElements.whenDefined('model-viewer').then(function () {
+    var El = customElements.get('model-viewer');
+    El.meshoptDecoderLocation = new URL('vendor/meshopt_decoder.js', location.href).href;
+    return El;
+  });
+
+  /* ========== MODEL UTAMA ========== */
+  var viewer = $('viewer');
+  var statusEl = $('status'), errorEl = $('error');
+  var btnRotate = $('btn-rotate'), btnReset = $('btn-reset');
+  var btnDetail = $('q-detail'), btnRingan = $('q-ringan'), btnMeasure = $('btn-measure');
+  var startOrbit = viewer.getAttribute('camera-orbit');
+  var MODELS = { detail: 'model/candi-detail.glb', ringan: 'model/candi-ringan.glb' };
+  var current = null;
+
+  function pickDefault() {
+    var small = window.matchMedia('(max-width: 820px)').matches ||
+      window.matchMedia('(pointer: coarse)').matches ||
+      (navigator.deviceMemory && navigator.deviceMemory <= 4);
+    return small ? 'ringan' : 'detail';
+  }
+  function setQuality(q) {
+    if (q === current) return;
+    current = q;
+    btnDetail.setAttribute('aria-pressed', String(q === 'detail'));
+    btnRingan.setAttribute('aria-pressed', String(q === 'ringan'));
+    errorEl.hidden = true;
+    statusEl.hidden = false;
+    statusEl.textContent = 'Memuat model…';
+    viewer.src = MODELS[q];
+  }
+  viewerReady.then(function () {
+    var saved = null;
+    try { saved = localStorage.getItem('kualitas'); } catch (e) {}
+    setQuality(MODELS[saved] ? saved : pickDefault());
+  });
+  viewer.addEventListener('progress', function (ev) {
+    var p = ev.detail && ev.detail.totalProgress;
+    if (typeof p === 'number' && p < 1) statusEl.textContent = 'Memuat model… ' + Math.round(p * 100) + '%';
+  });
+  viewer.addEventListener('load', function () { statusEl.hidden = true; });
+  viewer.addEventListener('error', function () { statusEl.hidden = true; errorEl.hidden = false; });
+  function choose(q) {
+    try { localStorage.setItem('kualitas', q); } catch (e) {}
+    setQuality(q);
+  }
+  btnDetail.addEventListener('click', function () { choose('detail'); });
+  btnRingan.addEventListener('click', function () { choose('ringan'); });
+
+  function setRotate(on) {
+    btnRotate.setAttribute('aria-pressed', String(on));
+    if (on) viewer.setAttribute('auto-rotate', ''); else viewer.removeAttribute('auto-rotate');
+  }
+  btnRotate.addEventListener('click', function () { setRotate(btnRotate.getAttribute('aria-pressed') !== 'true'); });
+  btnReset.addEventListener('click', function () {
+    viewer.cameraOrbit = startOrbit;
+    viewer.fieldOfView = 'auto';
+    viewer.jumpCameraToGoal();
+  });
+
+  /* ========== ALAT UKUR ========== */
+  var card = $('card-main'), svg = $('measure-svg'), panel = $('measure-panel');
+  var listEl = $('measure-list'), hintEl = $('measure-hint'), badge = $('measure-badge');
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var scale = Number(S.skalaUkur) || 1;
+  var measuring = false, pending = null, items = [], uid = 0, raf = 0, down = null, ptrs = 0;
+
+  function makePin(hit, isPending) {
+    var n = ++uid;
+    var el = document.createElement('button');
+    el.className = 'pin' + (isPending ? ' pending' : '');
+    el.slot = 'hotspot-pin' + n;
+    el.setAttribute('data-position', hit.position.toString());
+    el.setAttribute('data-normal', hit.normal.toString());
+    el.setAttribute('data-visibility-attribute', 'visible');
+    el.tabIndex = -1;
+    el.setAttribute('aria-hidden', 'true');
+    viewer.appendChild(el);
+    return { el: el, name: 'hotspot-pin' + n, p: [hit.position.x, hit.position.y, hit.position.z] };
+  }
+  function removePin(p) { if (p && p.el.parentNode) p.el.parentNode.removeChild(p.el); }
+
+  function renderList() {
+    listEl.innerHTML = '';
+    items.forEach(function (it, i) {
+      var li = document.createElement('li');
+      var d = document.createElement('div');
+      var v = document.createElement('span'); v.className = 'val'; v.textContent = i + 1 + '. ' + fmtLen(it.dist);
+      var s = document.createElement('span'); s.className = 'sub';
+      s.textContent = 'Δ horizontal ' + fmtLen(it.dh) + ' · Δ vertikal ' + fmtLen(it.dv);
+      d.appendChild(v); d.appendChild(s);
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Hapus ukuran ' + (i + 1)); b.textContent = '×';
+      b.addEventListener('click', function () { removeItem(it); });
+      li.appendChild(d); li.appendChild(b); listEl.appendChild(li);
+    });
+  }
+  function removeItem(it) {
+    removePin(it.a); removePin(it.b);
+    if (it.line.parentNode) svg.removeChild(it.line);
+    if (it.text.parentNode) svg.removeChild(it.text);
+    items.splice(items.indexOf(it), 1);
+    renderList(); syncLoop();
+  }
+  function clearAll() {
+    items.slice().forEach(removeItem);
+    if (pending) { removePin(pending); pending = null; }
+    updateHint(); syncLoop();
+  }
+  function updateHint() {
+    hintEl.textContent = pending
+      ? 'Titik pertama sudah dipilih. Pilih titik kedua.'
+      : 'Ketuk atau klik dua titik pada permukaan model untuk mengukur jarak lurus (skala meter asli).';
+  }
+  function finish(a, b) {
+    var dx = (b.p[0] - a.p[0]) * scale, dy = (b.p[1] - a.p[1]) * scale, dz = (b.p[2] - a.p[2]) * scale;
+    var line = document.createElementNS(SVGNS, 'line');
+    var text = document.createElementNS(SVGNS, 'text');
+    svg.appendChild(line); svg.appendChild(text);
+    var it = {
+      a: a, b: b, line: line, text: text,
+      dist: Math.sqrt(dx * dx + dy * dy + dz * dz),
+      dh: Math.sqrt(dx * dx + dz * dz), dv: Math.abs(dy)
+    };
+    text.textContent = fmtLen(it.dist);
+    a.el.classList.remove('pending');
+    items.push(it); renderList();
+  }
+  function pick(clientX, clientY) {
+    var r = viewer.getBoundingClientRect();
+    var hit = viewer.positionAndNormalFromPoint(clientX - r.left, clientY - r.top);
+    if (!hit) { hintEl.textContent = 'Titik tidak mengenai model. Coba ketuk tepat di permukaan candi.'; return; }
+    if (!pending) { pending = makePin(hit, true); }
+    else { var b = makePin(hit, false); finish(pending, b); pending = null; }
+    updateHint(); syncLoop();
+  }
+  function draw() {
+    items.forEach(function (it) {
+      var qa = viewer.queryHotspot(it.a.name), qb = viewer.queryHotspot(it.b.name);
+      var ok = qa && qb && qa.canvasPosition && qb.canvasPosition;
+      it.line.style.display = it.text.style.display = ok ? '' : 'none';
+      if (!ok) return;
+      var ax = qa.canvasPosition.x, ay = qa.canvasPosition.y, bx = qb.canvasPosition.x, by = qb.canvasPosition.y;
+      it.line.setAttribute('x1', ax); it.line.setAttribute('y1', ay);
+      it.line.setAttribute('x2', bx); it.line.setAttribute('y2', by);
+      it.text.setAttribute('x', (ax + bx) / 2); it.text.setAttribute('y', (ay + by) / 2 - 8);
+      var vis = qa.facingCamera || qb.facingCamera;
+      it.line.style.opacity = vis ? 1 : 0.35; it.text.style.opacity = vis ? 1 : 0.5;
+    });
+  }
+  function loop() { draw(); raf = (items.length || pending) ? requestAnimationFrame(loop) : 0; }
+  function syncLoop() { if (!raf && (items.length || pending)) raf = requestAnimationFrame(loop); }
+
+  function setMeasure(on) {
+    measuring = on;
+    btnMeasure.setAttribute('aria-pressed', String(on));
+    card.classList.toggle('measuring', on);
+    badge.hidden = !on;
+    panel.hidden = !(on || items.length);
+    viewer.interactionPrompt = on ? 'none' : 'auto';
+    if (on) { setRotate(false); updateHint(); }
+  }
+  btnMeasure.addEventListener('click', function () { setMeasure(!measuring); });
+  $('measure-clear').addEventListener('click', clearAll);
+
+  viewer.addEventListener('pointerdown', function (e) {
+    ptrs++;
+    down = (ptrs === 1) ? { x: e.clientX, y: e.clientY, t: Date.now(), ok: true } : (down && (down.ok = false), down);
+  });
+  viewer.addEventListener('pointercancel', function () { ptrs = Math.max(0, ptrs - 1); });
+  viewer.addEventListener('pointerup', function (e) {
+    var d = down; ptrs = Math.max(0, ptrs - 1);
+    if (!measuring || !d || !d.ok) return;
+    if (ptrs === 0) down = null;
+    var moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+    if (moved > 8 || Date.now() - d.t > 700) return;
+    pick(e.clientX, e.clientY);
+  });
+
+  /* ========== INTERIOR ========== */
+  var iv = $('viewer-interior'), iEmpty = $('interior-empty'), iStat = $('interior-status'), iCtl = $('interior-controls');
+  var iOrbit = null;
+  onNear($('interior'), function () {
+    exists(S.interior).then(function (ok) {
+      if (!ok) return;
+      viewerReady.then(function () {
+        iEmpty.hidden = true; iCtl.hidden = false; iStat.hidden = false;
+        iv.setAttribute('min-camera-orbit', 'auto auto 0.05m');
+        iv.addEventListener('load', function () { iStat.hidden = true; iOrbit = iv.getCameraOrbit().toString(); });
+        iv.addEventListener('error', function () {
+          iStat.hidden = false; iStat.textContent = 'Interior gagal dimuat.'; iCtl.hidden = true;
+        });
+        iv.addEventListener('progress', function (ev) {
+          var p = ev.detail && ev.detail.totalProgress;
+          if (typeof p === 'number' && p < 1) iStat.textContent = 'Memuat interior… ' + Math.round(p * 100) + '%';
+        });
+        iv.src = S.interior;
+      });
+    });
+  });
+  $('int-wide').addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', String(on));
+    iv.fieldOfView = on ? '80deg' : 'auto';
+  });
+  $('int-rotate').addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', String(on));
+    if (on) iv.setAttribute('auto-rotate', ''); else iv.removeAttribute('auto-rotate');
+  });
+  $('int-reset').addEventListener('click', function () {
+    iv.cameraTarget = 'auto auto auto';
+    if (iOrbit) iv.cameraOrbit = iOrbit;
+    iv.fieldOfView = 'auto';
+    $('int-wide').setAttribute('aria-pressed', 'false');
+    iv.jumpCameraToGoal();
+  });
+
+  /* ========== POINT CLOUD ========== */
+  var pcBox = $('pc-view'), pcEmpty = $('pc-empty'), pcStat = $('pc-status'), pcInfo = $('pc-info');
+  var pcMode = $('pc-mode'), pcSize = $('pc-size'), pcReset = $('pc-reset'), pcOpen = $('pc-open'), pcFile = $('pc-file');
+  var pc = null;
+  function pcViewer() {
+    if (!pc && window.PointCloudKit) {
+      var mobile = window.matchMedia('(pointer: coarse)').matches;
+      pc = window.PointCloudKit.createViewer(pcBox, { maxPoints: mobile ? 1500000 : 3000000, pointSize: Number(pcSize.value) });
+    }
+    return pc;
+  }
+  function pcLoad(blob) {
+    var v = pcViewer();
+    if (!v) { pcStat.hidden = false; pcStat.textContent = 'Viewer point cloud gagal dimuat.'; return Promise.resolve(); }
+    pcEmpty.hidden = true; pcStat.hidden = false; pcStat.textContent = 'Membaca point cloud…';
+    return v.load(blob, function (p) { pcStat.textContent = 'Membaca point cloud… ' + Math.round(p * 100) + '%'; })
+      .then(function (info) {
+        pcStat.hidden = true;
+        [pcMode, pcSize, pcReset].forEach(function (x) { x.disabled = false; });
+        pcMode.querySelector('option[value="rgb"]').disabled = !info.hasRgb;
+        pcMode.value = info.mode;
+        var s = info.size.map(function (n) { return n.toLocaleString('id-ID', { maximumFractionDigits: 1 }); });
+        pcInfo.hidden = false;
+        pcInfo.textContent = info.total.toLocaleString('id-ID') + ' titik' +
+          (info.count < info.total ? ' (ditampilkan ' + info.count.toLocaleString('id-ID') + ' titik agar tetap lancar)' : '') +
+          ' · luas ' + s[0] + ' × ' + s[1] + ' m, tinggi ' + s[2] + ' m';
+      })
+      .catch(function (err) {
+        pcStat.hidden = false; pcStat.textContent = err.message || 'File tidak bisa dibaca.';
+        if (!pc || pcInfo.hidden) pcEmpty.hidden = false;
+      });
+  }
+  onNear($('pointcloud'), function () {
+    exists(S.pointCloud).then(function (ok) {
+      if (!ok) return;
+      pcStat.hidden = false; pcStat.textContent = 'Mengunduh point cloud…';
+      fetch(S.pointCloud).then(function (r) { return r.blob(); }).then(pcLoad)
+        .catch(function () { pcStat.textContent = 'Point cloud gagal diunduh.'; });
+    });
+  });
+  pcOpen.addEventListener('click', function () { pcFile.click(); });
+  pcFile.addEventListener('change', function () { if (pcFile.files[0]) pcLoad(pcFile.files[0]); pcFile.value = ''; });
+  pcMode.addEventListener('change', function () { if (pc) pcMode.value = pc.setMode(pcMode.value); });
+  pcSize.addEventListener('input', function () { if (pc) pc.setSize(Number(pcSize.value)); });
+  pcReset.addEventListener('click', function () { if (pc) pc.reset(); });
+
+  /* ========== AKURASI ========== */
+  (function () {
+    var a = S.akurasi || {};
+    function val(v, unit) { return (v === '' || v == null) ? '—' : String(v).replace('.', ',') + ' ' + unit; }
+    var ts = a.totalStation || {}, pt = a.pita || {};
+    $('acc-ts').textContent = val(ts.rmse3D, ts.satuan || 'mm');
+    $('acc-h').textContent = val(pt.horizontal, pt.satuan || 'mm');
+    $('acc-v').textContent = val(pt.vertikal, pt.satuan || 'mm');
+  })();
+
+  /* ========== LOKASI ========== */
+  (function () {
+    var m = S.maps || {};
+    if (m.link) $('maps-link').href = m.link;
+    $('peta').src = 'https://maps.google.com/maps?q=' + encodeURIComponent(m.pencarian || 'Candi Pawon, Magelang') + '&hl=id&z=17&output=embed';
+  })();
+
+  /* ========== PEMBUAT ========== */
+  (function () {
+    var p = S.pembuat || {};
+    if (p.nama) {
+      $('maker-name').textContent = p.nama;
+      $('avatar-initials').textContent = p.nama.split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
+    }
+    if (p.foto) {
+      var img = $('avatar-img');
+      img.onload = function () { img.hidden = false; };
+      img.src = p.foto;
+    }
+  })();
+
+  /* ========== FOTO LAPANGAN ========== */
+  (function () {
+    var box = $('galeri'), empty = $('galeri-empty');
+    var lb = $('lightbox'), lbImg = $('lb-img'), lbCap = $('lb-cap');
+    function add(src, cap) {
+      var f = document.createElement('figure');
+      var im = document.createElement('img');
+      im.loading = 'lazy'; im.decoding = 'async'; im.alt = cap; im.src = src;
+      f.appendChild(im);
+      if (cap) { var c = document.createElement('figcaption'); c.textContent = cap; f.appendChild(c); }
+      f.addEventListener('click', function () {
+        lbImg.src = src; lbImg.alt = cap; lbCap.textContent = cap;
+        if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
+      });
+      box.appendChild(f); empty.hidden = true;
+    }
+    var list = S.fotoLapangan || [];
+    if (list.length) {
+      list.forEach(function (x, i) {
+        if (typeof x === 'string') x = { file: x };
+        add(x.file, x.ket || 'Foto lapangan ' + (i + 1));
+      });
+    } else {
+      var EXT = ['jpg', 'jpeg', 'png', 'webp'];
+      (function probe(n) {
+        if (n > 60) return;
+        (function tryExt(k) {
+          if (k >= EXT.length) return;
+          var url = 'foto-lapangan/' + n + '.' + EXT[k];
+          var t = new Image();
+          t.onload = function () { add(url, 'Foto lapangan ' + n); probe(n + 1); };
+          t.onerror = function () { tryExt(k + 1); };
+          t.src = url;
+        })(0);
+      })(1);
+    }
+    lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+    $('lb-close').addEventListener('click', function () { lb.close(); });
+  })();
+})();
