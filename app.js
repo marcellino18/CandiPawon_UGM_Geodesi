@@ -132,7 +132,7 @@
   function updateHint() {
     hintEl.textContent = pending
       ? 'Titik pertama sudah dipilih. Pilih titik kedua.'
-      : 'Ketuk atau klik dua titik pada permukaan model untuk mengukur jarak lurus (skala meter asli).';
+      : 'Ketuk atau klik dua titik pada permukaan model untuk mengukur jarak lurus (skala meter asli). Model dikunci, zoom tetap bisa. Matikan Ukur untuk memutar atau menggeser.';
   }
   function finish(a, b) {
     var dx = (b.p[0] - a.p[0]) * scale, dy = (b.p[1] - a.p[1]) * scale, dz = (b.p[2] - a.p[2]) * scale;
@@ -180,6 +180,9 @@
     badge.hidden = !on;
     panel.hidden = !(on || items.length);
     viewer.interactionPrompt = on ? 'none' : 'auto';
+    /* mode ukur: putar & geser dikunci, zoom tetap aktif */
+    viewer.orbitSensitivity = on ? 0 : 1;
+    if (on) viewer.setAttribute('disable-pan', ''); else viewer.removeAttribute('disable-pan');
     if (on) { setRotate(false); updateHint(); }
   }
   btnMeasure.addEventListener('click', function () { setMeasure(!measuring); });
@@ -195,7 +198,7 @@
     if (!measuring || !d || !d.ok) return;
     if (ptrs === 0) down = null;
     var moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
-    if (moved > 8 || Date.now() - d.t > 700) return;
+    if (moved > 12 || Date.now() - d.t > 700) return;
     pick(e.clientX, e.clientY);
   });
 
