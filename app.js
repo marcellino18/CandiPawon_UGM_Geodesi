@@ -149,8 +149,19 @@
     items.push(it); renderList();
   }
   function pick(clientX, clientY) {
-    var r = viewer.getBoundingClientRect();
-    var hit = viewer.positionAndNormalFromPoint(clientX - r.left, clientY - r.top);
+    /* positionAndNormalFromPoint memakai koordinat layar (client), jadi dikirim apa adanya.
+       Kalau titik persis tidak kena, cari yang terdekat dalam radius kecil. */
+    var hit = viewer.positionAndNormalFromPoint(clientX, clientY);
+    if (!hit) {
+      var R = [5, 10, 14], K = 8;
+      outer: for (var i = 0; i < R.length; i++) {
+        for (var k = 0; k < K; k++) {
+          var a = (k / K) * Math.PI * 2;
+          hit = viewer.positionAndNormalFromPoint(clientX + Math.cos(a) * R[i], clientY + Math.sin(a) * R[i]);
+          if (hit) break outer;
+        }
+      }
+    }
     if (!hit) { hintEl.textContent = 'Titik tidak mengenai model. Coba ketuk tepat di permukaan candi.'; return; }
     if (!pending) { pending = makePin(hit, true); }
     else { var b = makePin(hit, false); finish(pending, b); pending = null; }
