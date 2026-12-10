@@ -373,12 +373,4 @@
     apply(t);
     try { localStorage.setItem('tema', t); } catch (e) {}
   });
-  /* ikut pengaturan sistem selama pengguna belum memilih sendiri */
-  var mq = window.matchMedia('(prefers-color-scheme: dark)');
-  var onSys = function (e) {
-    var saved = null;
-    try { saved = localStorage.getItem('tema'); } catch (x) {}
-    if (!saved) apply(e.matches ? 'dark' : 'light');
-  };
-  if (mq.addEventListener) mq.addEventListener('change', onSys);
 })();
