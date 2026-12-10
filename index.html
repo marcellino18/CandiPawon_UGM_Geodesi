@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Candi Pawon · Geodesi UGM | Visualisasi 3D</title>
   <meta name="description" content="Visualisasi 3D Candi Pawon: model SketchUp, interior, point cloud LAS, dan hasil uji akurasi. Skripsi Teknik Geodesi UGM.">
+  <meta name="theme-color" content="#F5F7F4">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('tema'); } catch (e) {}
+      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script src="config.js"></script>
@@ -25,12 +34,17 @@
         <a href="#foto">Foto</a>
         <a href="#lokasi">Lokasi</a>
       </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Ganti ke mode gelap" title="Ganti tema">
+        <svg class="ic-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.7 15.3a.6.6 0 0 0-.7-.8z"/></svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></g></svg>
+      </button>
     </div>
   </header>
 
   <main>
     <!-- MODEL UTAMA + ALAT UKUR -->
-    <section id="model" class="wrap section-model">
+    <section id="model" class="band band-hero">
+      <div class="wrap section-model">
       <div class="viewer-card" id="card-main">
         <model-viewer
           id="viewer"
@@ -68,10 +82,12 @@
         <ul id="measure-list" class="measure-list"></ul>
         <p class="measure-note">Hasil ukur mengikuti skala model SketchUp. Ketelitiannya bergantung pada ketelitian model dan titik yang dipilih, dan sedikit berbeda antara versi Detail dan Ringan.</p>
       </div>
+    </div>
     </section>
 
     <!-- TENTANG -->
-    <section id="tentang" class="wrap section-text">
+    <section id="tentang" class="band band-white">
+      <div class="wrap section-text">
       <p class="eyebrow">Skripsi · Teknik Geodesi UGM</p>
       <h1>Candi Pawon</h1>
       <p>Candi Pawon adalah candi Buddha di Magelang, Jawa Tengah, yang berdiri di antara Candi Mendut dan Candi Borobudur. Halaman ini menampilkan hasil pemodelan 3D candi tersebut dari SketchUp, lengkap dengan interior, point cloud, hasil uji akurasi, dan dokumentasi lapangan.</p>
@@ -80,10 +96,12 @@
         <div class="card"><span class="card-label">Format data</span><span class="card-value">GLB · LAS</span></div>
         <div class="card"><span class="card-label">Instansi</span><span class="card-value">Geodesi UGM</span></div>
       </div>
+    </div>
     </section>
 
     <!-- INTERIOR -->
-    <section id="interior" class="wrap section-block">
+    <section id="interior" class="band band-mint">
+      <div class="wrap section-block">
       <h2>Interior 3D</h2>
       <p class="lead">Lihat bagian dalam candi dari model SketchUp. Zoom mendekat, lalu geser dengan dua jari atau klik kanan untuk berpindah posisi di dalam ruangan.</p>
       <div class="viewer-card viewer-card-sm">
@@ -99,10 +117,12 @@
         <button id="int-rotate" class="btn btn-primary" type="button" aria-pressed="false">Putar otomatis</button>
         <button id="int-reset" class="btn btn-ghost" type="button">Reset tampilan</button>
       </div>
+    </div>
     </section>
 
     <!-- POINT CLOUD -->
-    <section id="pointcloud" class="wrap section-block">
+    <section id="pointcloud" class="band band-white">
+      <div class="wrap section-block">
       <h2>Point cloud (.LAS)</h2>
       <p class="lead">Data point cloud hasil pengukuran ditampilkan langsung di browser. Kamu juga bisa membuka file .las sendiri, filenya dibaca di perangkatmu dan tidak diunggah ke mana pun.</p>
       <div class="viewer-card viewer-card-sm">
@@ -125,10 +145,12 @@
         <button id="pc-reset" class="btn btn-ghost" type="button" disabled>Reset tampilan</button>
       </div>
       <p id="pc-info" class="hint" hidden></p>
+    </div>
     </section>
 
     <!-- AKURASI -->
-    <section id="akurasi" class="wrap section-block">
+    <section id="akurasi" class="band band-mint">
+      <div class="wrap section-block">
       <h2>Akurasi</h2>
       <p class="lead">Hasil uji ketelitian model terhadap pengukuran lapangan.</p>
       <div class="acc-grid">
@@ -146,10 +168,12 @@
           </div>
         </div>
       </div>
+    </div>
     </section>
 
     <!-- FOTO LAPANGAN -->
-    <section id="foto" class="wrap section-block">
+    <section id="foto" class="band band-white">
+      <div class="wrap section-block">
       <h2>Foto lapangan</h2>
       <p class="lead">Dokumentasi kegiatan pengukuran di lokasi.</p>
       <div id="galeri" class="galeri"></div>
@@ -157,10 +181,12 @@
         <strong>Foto lapangan segera ditambahkan</strong>
         <span>Dokumentasi pengukuran akan tampil di sini.</span>
       </div>
+    </div>
     </section>
 
     <!-- LOKASI -->
-    <section id="lokasi" class="wrap section-block">
+    <section id="lokasi" class="band band-mint">
+      <div class="wrap section-block">
       <h2>Lokasi</h2>
       <p class="lead">Candi Pawon, Magelang, Jawa Tengah.</p>
       <div class="viewer-card map-card">
@@ -169,10 +195,12 @@
       <div class="controls">
         <a id="maps-link" class="btn btn-primary" aria-pressed="true" href="https://maps.app.goo.gl/9mHMTqoHQZkLXtHi9" target="_blank" rel="noopener">Buka di Google Maps</a>
       </div>
+    </div>
     </section>
 
     <!-- PEMBUAT -->
-    <section id="pembuat" class="wrap section-block section-last">
+    <section id="pembuat" class="band band-white">
+      <div class="wrap section-block section-last">
       <h2>Pembuat</h2>
       <div class="maker">
         <div class="avatar" id="avatar" aria-hidden="true"><span id="avatar-initials">MM</span><img id="avatar-img" alt="" hidden></div>
@@ -181,6 +209,7 @@
           <div class="maker-sub">Mahasiswa Teknik Geodesi, Universitas Gadjah Mada</div>
         </div>
       </div>
+    </div>
     </section>
   </main>
 

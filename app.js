@@ -355,3 +355,30 @@
     $('lb-close').addEventListener('click', function () { lb.close(); });
   })();
 })();
+
+/* ---------- tema terang / gelap ---------- */
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (!btn) return;
+  function apply(t) {
+    root.setAttribute('data-theme', t);
+    btn.setAttribute('aria-label', t === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#0B1512' : '#F5F7F4');
+  }
+  apply(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  btn.addEventListener('click', function () {
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    apply(t);
+    try { localStorage.setItem('tema', t); } catch (e) {}
+  });
+  /* ikut pengaturan sistem selama pengguna belum memilih sendiri */
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  var onSys = function (e) {
+    var saved = null;
+    try { saved = localStorage.getItem('tema'); } catch (x) {}
+    if (!saved) apply(e.matches ? 'dark' : 'light');
+  };
+  if (mq.addEventListener) mq.addEventListener('change', onSys);
+})();
