@@ -388,7 +388,21 @@
   /* ========== POINT CLOUD ========== */
   var pcBox = $('pc-view'), pcEmpty = $('pc-empty'), pcStat = $('pc-status'), pcInfo = $('pc-info');
   var pcMode = $('pc-mode'), pcSize = $('pc-size'), pcReset = $('pc-reset');
-  var pc = null;
+  var pc = null, pcHeight = 0;
+  /* color bar: muncul hanya di mode ketinggian */
+  var pcLeg = $('pc-legend'), pcTicks = $('pcl-ticks');
+  function pcLegend() {
+    var on = pcMode.value === 'tinggi' && pcHeight > 0;
+    pcLeg.hidden = !on;
+    if (!on) return;
+    pcTicks.innerHTML = '';
+    for (var i = 0; i <= 4; i++) {
+      var s = document.createElement('span');
+      s.style.bottom = (i * 25) + '%';
+      s.textContent = (pcHeight * i / 4).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      pcTicks.appendChild(s);
+    }
+  }
   function pcViewer() {
     if (!pc && window.PointCloudKit) {
       var mobile = window.matchMedia('(pointer: coarse)').matches;
@@ -405,7 +419,11 @@
         pcStat.hidden = true;
         [pcMode, pcSize, pcReset].forEach(function (x) { x.disabled = false; });
         pcMode.querySelector('option[value="rgb"]').disabled = !info.hasRgb;
+        var oi = pcMode.querySelector('option[value="intensitas"]');
+        oi.disabled = !info.hasInten; oi.hidden = !info.hasInten;
         pcMode.value = info.mode;
+        pcHeight = info.heightMax || 0;
+        pcLegend();
         var s = info.size.map(function (n) { return n.toLocaleString('id-ID', { maximumFractionDigits: 1 }); });
         pcInfo.hidden = false;
         pcInfo.textContent = info.total.toLocaleString('id-ID') + ' titik' +
@@ -425,7 +443,7 @@
         .catch(function () { pcStat.textContent = 'Point cloud gagal diunduh.'; });
     });
   });
-  pcMode.addEventListener('change', function () { if (pc) pcMode.value = pc.setMode(pcMode.value); });
+  pcMode.addEventListener('change', function () { if (pc) pcMode.value = pc.setMode(pcMode.value); pcLegend(); });
   pcSize.addEventListener('input', function () { if (pc) pc.setSize(Number(pcSize.value)); });
   pcReset.addEventListener('click', function () { if (pc) pc.reset(); });
 
@@ -483,7 +501,7 @@
 
   /* ========== FOTO LAPANGAN (kartu geser samping) ========== */
   (function () {
-    var box = $('galeri'), empty = $('galeri-empty');
+    var box = $('galeri');
     var lb = $('lightbox'), lbImg = $('lb-img'), lbCap = $('lb-cap');
     var prev = $('car-prev'), next = $('car-next'), dots = $('car-dots');
     function cards() { return [].slice.call(box.querySelectorAll('.car-card:not([hidden])')); }
@@ -523,7 +541,9 @@
         lbImg.src = src; lbImg.alt = cap; lbCap.textContent = cap;
         if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
       });
-      box.appendChild(f); empty.hidden = true; sync();
+      box.appendChild(f);
+      [].forEach.call(box.querySelectorAll('.car-empty'), function (e) { e.hidden = true; });
+      sync();
     }
     var list = S.fotoLapangan || [];
     if (list.length) {
@@ -550,7 +570,7 @@
     $('lb-close').addEventListener('click', function () { lb.close(); });
   })();
 
-  /* ========== ANIMASI SCROLL (naik saat turun, turun saat naik) ========== */
+  /* ========== ANIMASI SCROLL (muncul sekali saja) ========== */
   (function () {
     var els = [].slice.call(document.querySelectorAll('.band .wrap > *'));
     if (!('IntersectionObserver' in window)) return;
@@ -561,8 +581,7 @@
     });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) e.target.classList.add('in');
-        else if (e.boundingClientRect.top > 0) e.target.classList.remove('in');
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       });
     }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
     els.forEach(function (el) { io.observe(el); });
