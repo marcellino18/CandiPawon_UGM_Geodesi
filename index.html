@@ -34,6 +34,7 @@
         <a href="#akurasi">Akurasi</a>
         <a href="#foto">Foto</a>
         <a href="#lokasi">Lokasi</a>
+        <a href="#sejarah">Sejarah</a>
       </nav>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Ganti ke mode gelap" title="Ganti tema">
         <svg class="ic-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.7 15.3a.6.6 0 0 0-.7-.8z"/></svg>
@@ -57,6 +58,7 @@
       <a href="#akurasi">Akurasi</a>
       <a href="#foto">Foto</a>
       <a href="#lokasi">Lokasi</a>
+      <a href="#sejarah">Sejarah</a>
     </nav>
   </div>
 
@@ -108,7 +110,11 @@
       <div class="wrap section-text">
       <p class="eyebrow">Skripsi · Teknik Geodesi UGM</p>
       <h1>Candi Pawon</h1>
-      <p>Candi Pawon adalah candi Buddha di Magelang, Jawa Tengah, yang berdiri di antara Candi Mendut dan Candi Borobudur. Halaman ini menampilkan hasil pemodelan 3D candi tersebut dari SketchUp, lengkap dengan interior, point cloud, hasil uji akurasi, dan dokumentasi lapangan.</p>
+      <p>Halaman ini menampilkan hasil pemodelan 3D Candi Pawon dari SketchUp, lengkap dengan interior, point cloud, hasil uji akurasi, dan dokumentasi lapangan.</p>
+      <p>Terletak di antara Candi Borobudur dan Candi Mendut, <strong>Candi Pawon</strong> menjadi salah satu peninggalan bersejarah yang memiliki keunikan tersendiri. Ketiga candi tersebut diperkirakan berada dalam satu garis lurus, yang diduga bukan sekadar kebetulan, melainkan berkaitan dengan konsep tertentu dalam ajaran Buddha. Letaknya yang berdekatan dengan aliran Sungai Progo dan Sungai Elo, serta tidak jauh dari pertemuan kedua sungai tersebut, semakin menambah daya tarik kawasan ini. Dalam perjalanan sejarahnya, Candi Pawon pertama kali dipugar oleh Th. van Erp pada tahun 1903.</p>
+      <p>Dari segi arsitektur, Candi Pawon memiliki denah berbentuk bujur sangkar dengan pintu masuk yang menghadap ke arah barat laut. Bangunan ini dihiasi berbagai relief, termasuk motif pohon kalpataru yang menghiasi bagian dindingnya. Pada tiga sisi bangunan terdapat masing-masing dua jendela yang terhubung langsung dengan ruang utama candi.</p>
+      <p>Seperti bangunan candi pada umumnya, Candi Pawon terdiri atas tiga bagian utama, yaitu 1) kaki candi disebut kamadatu melambangkan dunia manusia, 2) tubuh candi disebut rupadatu yang menggambarkan simbol dunia bebas dari nafsu, dan 3) atap candi disebut arupadatu melambangkan simbol bagi orang-orang yang tidak memiliki ketertarikan dan keinginan (Suka, 2022). Bagian kaki dan tubuhnya menampilkan ciri khas arsitektur Gaya Klasik Tua melalui hiasan bingkai padma, kumuda, dan bingkai rata. Keindahan ornamen juga terlihat pada tangga di sisi barat yang memiliki pipi tangga berbentuk lengkungan atau <em>voluut</em>, lengkap dengan ragam hias kala dan makara. Kepala kala dihubungkan dengan sepasang makara melalui bingkai melengkung, sementara dua pasang makara lainnya turut menghiasi bagian pipi tangga.</p>
+      <p>Di antara kaki dan tubuh candi terdapat selasar sempit yang dikenal sebagai <em>pradaksinapatha</em>, dengan lebar sekitar 30 sentimeter. Meskipun ruang utama Candi Pawon kini sudah kosong, keindahan relief dan detail arsitekturnya tetap menjadi bukti kekayaan seni serta warisan budaya Buddha pada masa lampau.</p>
       <div class="cards cards-3">
         <div class="card"><span class="card-label">Software</span><span class="card-value">SketchUp</span></div>
         <div class="card"><span class="card-label">Format data</span><span class="card-value">GLB · LAS</span></div>
@@ -142,12 +148,7 @@
     <section id="bagian" class="band band-white">
       <div class="wrap section-block">
       <h2>Bagian candi</h2>
-      <p class="lead">Pilih bagian candi untuk melihat model 3D dan keterangannya.</p>
-      <div class="bagian-tabs" role="tablist" aria-label="Pilih bagian candi">
-        <button class="bagian-tab" type="button" role="tab" data-tab="arupadatu" aria-selected="true">Arupadatu</button>
-        <button class="bagian-tab" type="button" role="tab" data-tab="rupadatu" aria-selected="false">Rupadatu</button>
-        <button class="bagian-tab" type="button" role="tab" data-tab="kamadatu" aria-selected="false">Kamadatu</button>
-      </div>
+      <p class="lead">Pilih Arupadatu, Rupadatu, atau Kamadatu lewat tombol di samping Reset tampilan.</p>
       <div class="bagian-panel" data-bagian="arupadatu" hidden>
         <p class="lead" data-f="fisik-lead"></p>
         <div class="viewer-card viewer-card-sm">
@@ -158,9 +159,18 @@
           </div>
           <div class="status bg-status" role="status" hidden>Memuat model…</div>
         </div>
-        <div class="controls bg-controls" hidden>
+        <div class="bg-row">
+          <div class="controls bg-controls" hidden>
           <button class="btn btn-primary bg-rotate" type="button" aria-pressed="true">Putar otomatis</button>
           <button class="btn btn-ghost bg-reset" type="button">Reset tampilan</button>
+        </div>
+          <div class="bagian-tabs-slot">
+            <div class="bagian-tabs" role="tablist" aria-label="Pilih bagian candi">
+              <button class="bagian-tab" type="button" role="tab" data-tab="arupadatu" aria-selected="true">Arupadatu</button>
+              <button class="bagian-tab" type="button" role="tab" data-tab="rupadatu" aria-selected="false">Rupadatu</button>
+              <button class="bagian-tab" type="button" role="tab" data-tab="kamadatu" aria-selected="false">Kamadatu</button>
+            </div>
+          </div>
         </div>
         <div class="cards cards-4 info-cards">
           <div class="card"><span class="card-label">Bagian fisik</span><span class="card-value" data-f="fisik">—</span></div>
@@ -189,9 +199,12 @@
           </div>
           <div class="status bg-status" role="status" hidden>Memuat model…</div>
         </div>
-        <div class="controls bg-controls" hidden>
+        <div class="bg-row">
+          <div class="controls bg-controls" hidden>
           <button class="btn btn-primary bg-rotate" type="button" aria-pressed="true">Putar otomatis</button>
           <button class="btn btn-ghost bg-reset" type="button">Reset tampilan</button>
+        </div>
+          <div class="bagian-tabs-slot"></div>
         </div>
         <div class="cards cards-4 info-cards">
           <div class="card"><span class="card-label">Bagian fisik</span><span class="card-value" data-f="fisik">—</span></div>
@@ -220,9 +233,12 @@
           </div>
           <div class="status bg-status" role="status" hidden>Memuat model…</div>
         </div>
-        <div class="controls bg-controls" hidden>
+        <div class="bg-row">
+          <div class="controls bg-controls" hidden>
           <button class="btn btn-primary bg-rotate" type="button" aria-pressed="true">Putar otomatis</button>
           <button class="btn btn-ghost bg-reset" type="button">Reset tampilan</button>
+        </div>
+          <div class="bagian-tabs-slot"></div>
         </div>
         <div class="cards cards-4 info-cards">
           <div class="card"><span class="card-label">Bagian fisik</span><span class="card-value" data-f="fisik">—</span></div>
@@ -249,6 +265,7 @@
       <div class="wrap section-block">
       <h2>Point cloud (.LAS)</h2>
       <p class="lead">Data point cloud hasil pengukuran ditampilkan langsung di browser. Kamu juga bisa membuka file .las sendiri, filenya dibaca di perangkatmu dan tidak diunggah ke mana pun.</p>
+      <p class="lead pc-akuisisi"><strong>Akuisisi data:</strong> pengambilan data dilakukan menggunakan LiDAR SLAM Leica BLK2GO.</p>
       <div class="viewer-card viewer-card-sm">
         <div id="pc-view" class="pc-view"></div>
         <div id="pc-empty" class="empty-state">
@@ -322,8 +339,53 @@
     </div>
     </section>
 
+    <!-- SEJARAH DAN MAKNA -->
+    <section id="sejarah" class="band band-mint">
+      <div class="wrap section-block">
+      <h2>Sejarah dan makna Candi Pawon</h2>
+      <p class="lead">Klik salah satu judul untuk membuka keterangannya.</p>
+      <div class="accordion">
+        <details open>
+          <summary>Identitas, lokasi, &amp; latar belakang sejarah</summary>
+          <ul class="info-list">
+            <li><strong>Lokasi administratif:</strong> Dusun Brojonalan, Kelurahan Wanurejo, Kecamatan Borobudur, Kabupaten Magelang, Jawa Tengah.</li>
+            <li><strong>Corak &amp; pertanggalan:</strong> Candi bercorak Buddha (secara spesifik disebut Buddha Mahayana) yang didirikan sekitar abad VIII–IX Masehi pada masa Kerajaan Mataram Kuno, Dinasti Syailendra. Salah satu jurnal mencantumkan angka tahun 824 M (sezaman dengan Candi Borobudur dan Candi Mendut).</li>
+            <li><strong>Tokoh &amp; perbedaan penafsiran masa pendirian:</strong> Satu jurnal mengaitkan pembangunan ketiga serangkai candi (Borobudur–Pawon–Mendut) dengan masa pemerintahan Raja Smaratungga, sementara dua jurnal lain mengaitkan Candi Pawon secara khusus dengan pendharmaan/peringatan Raja Indra (menurut J.G. de Casparis memerintah tahun 782–812 M, ayah Raja Samaratungga, satu jurnal menulisnya sebagai "Raja Indra ke-10 wangsa Syailendra").</li>
+            <li><strong>Fungsi historis:</strong> Tempat penyimpanan abu jenazah (perabuan) Raja Indra sekaligus sarana pemujaan dan peribadatan Buddha. Konsep candi secara umum diduga berasal dari kata candika (perwujudan dewi kematian) untuk memuliakan raja yang telah wafat.</li>
+            <li><strong>Riwayat pemugaran pertama:</strong> Tahun 1903.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Etimologi penamaan</summary>
+          <ul class="info-list">
+            <li><strong>Pawon ("dapur"):</strong> Dalam bahasa Jawa pawon berarti dapur, yang secara fungsional dihubungkan dengan pelaksanaan upacara api (Homa).</li>
+            <li><strong>Pa-awu-an ("tempat abu"):</strong> Tafsir epigrafis J.G. de Casparis menyebut asal katanya dari bahasa Jawa awu ("abu") dengan imbuhan pa---an, merujuk pada fungsi tempat penyimpanan abu jenazah. Jurnal juga mencatat asal-usul pasti nama Candi Pawon tidak diketahui secara pasti.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Makna spiritual, ritual, &amp; kosmologi</summary>
+          <ul class="info-list">
+            <li><strong>Peran dalam Sumbu Aksis Budaya (Borobudur–Pawon–Mendut):</strong> Candi Pawon berada tepat di tengah garis lurus imajiner bersama Borobudur dan Mendut, kesegarisan yang dikaitkan ahli perbintangan dengan tiga bintang sabuk rasi Orion (Alnitak, Alnilam, Mintaka), serta berorientasi ke Gunung Merapi yang dipandang sebagai Gunung Meru (pusat alam semesta dalam kosmologi Hindu-Buddha) dan simbol jalan Dharma.</li>
+            <li><strong>Tahapan ziarah &amp; upacara Homa:</strong> Candi Pawon berfungsi sebagai penghubung ritual di antara Candi Mendut (Garbhadhatu Mandala/mandala rahim: belajar, meditasi, pemujaan Buddha Vairocana) dan Candi Agung Borobudur (Vajradhatu Mandala/mandala intan: puncak pencerahan/Dharmakaya). Pada jalur ziarah Ngawen → Mendut → Pawon → Borobudur, Candi Pawon menjadi tempat upacara Homa (ritual api) yang menyatukan unsur duniawi dan spiritual sebagai simbol pembakaran ego dan penyucian diri, mengandung nilai kesabaran, kesucian hati, kebijaksanaan, dan pengendalian diri.</li>
+            <li><strong>Konsep Bauddhapata / Catur Arya Satyani:</strong> Dalam kajian arkeologi yang dikutip pada jurnal AMERTA (2026), komposisi garis lurus Candi Ngawen–Mendut–Pawon–Borobudur (hingga Bukit Menoreh) dimaknai secara fenomenologis sebagai perwujudan konsep Bauddhapata (Catur Arya Satyani) sekaligus jaringan "kota-kota suci" tempat Sang Buddha yang membingkai perjalanan spiritual menuju pusat dunia.</li>
+            <li><strong>Akulturasi lanskap sungai sakral:</strong> Penempatan kawasan candi di dekat Sungai Elo (simbol Sungai Neranjara) dan Sungai Progo (simbol Sungai Yamuna di Prayagraj, India, nama Progo ditautkan dengan Prayagraj) yang menyatu layaknya simbol Sungai Gangga mencerminkan upaya masyarakat Jawa kuno menjadikan tanah Jawa sebagai tanah suci tersendiri.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Status nilai penting, keruangan, &amp; pemanfaatan terkini</summary>
+          <ul class="info-list">
+            <li><strong>Status warisan dunia &amp; nilai penting:</strong> Tercakup dalam kawasan Borobudur pada World Heritage List UNESCO (No. 348 tanggal 13 Desember 1991, diperbarui menjadi No. 592 Tahun 1991). Berdasarkan pembobotan nilai sejarah, ilmu pengetahuan, asosiasi, estetika, arkeologi, ekonomi, dan legitimasi/hukum (Suhartono, 2008), Candi Pawon memiliki kategori "nilai penting" dengan nilai fisik (tangible) maupun nonfisik (intangible).</li>
+            <li><strong>Kendala keruangan &amp; konservasi:</strong> Lahan di sekitar Candi Pawon sangat terbatas dan dekat dengan jalan raya/kendaraan kargo besar. Area Zona 1 relatif kecil sementara Zona 2 dan 3 sudah padat permukiman, sehingga pelestarian minimal difokuskan pada Zona 1 disertai pengendalian tata ruang di Zona 2 dan 3.</li>
+            <li><strong>Penggunaan keagamaan masa kini:</strong> Dilintasi rute berjalan kaki ritual Thudong Dhammayatra (Pabbajja Samanera Internasional MBMI: Ngawen → Mendut → Pawon → Borobudur). Sebaliknya, Prosesi Kirab Waisak Walubi tidak melewati Candi Pawon karena menggunakan jalan arteri/kolektor untuk menampung ribuan umat dan penonton.</li>
+            <li><strong>Pengelolaan &amp; edukasi:</strong> Dalam jurnal pariwisata (2019), Candi Pawon dikelola secara pariwisata oleh Dinas Pariwisata, Pemuda, dan Olahraga Kabupaten Magelang bersama Balai Konservasi Borobudur (catatan pada jurnal Suhartono menyebut pengelolaan oleh BP3 Jawa Tengah di Prambanan), dengan potensi pengembangan edukasi karakter dan budaya.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+    </section>
+
     <!-- PEMBUAT -->
-    <section id="pembuat" class="band band-mint">
+    <section id="pembuat" class="band band-white">
       <div class="wrap section-block section-last">
       <h2>Pembuat</h2>
       <div class="maker">
@@ -333,11 +395,16 @@
           <div class="maker-sub">Mahasiswa Teknik Geodesi, Universitas Gadjah Mada</div>
         </div>
       </div>
+      <div class="helpers" id="helpers" hidden>
+        <h3>Dibantu oleh</h3>
+        <ul class="helpers-list" id="helpers-list"></ul>
+        <p class="thanks" id="thanks" hidden></p>
+      </div>
     </div>
     </section>
-    <section class="band band-white" id="referensi-bagian" hidden>
+    <section class="band band-mint" id="referensi-bagian" hidden>
       <div class="wrap section-block">
-        <h2>Referensi keterangan bagian candi</h2>
+        <h2>Referensi</h2>
         <ul id="ref-list" class="ref-list"></ul>
       </div>
     </section>

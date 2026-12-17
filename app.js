@@ -265,11 +265,12 @@
     iOrbit = '90deg 90deg ' + r + 'm';
     iv.setAttribute('min-camera-orbit', '-Infinity 35deg ' + r + 'm');
     iv.setAttribute('max-camera-orbit', 'Infinity 140deg ' + r + 'm');
+    iv.setAttribute('max-field-of-view', '130deg');
     iv.setAttribute('disable-zoom', '');
     iv.setAttribute('disable-pan', '');
     iv.cameraTarget = iTarget;
     iv.cameraOrbit = iOrbit;
-    iv.fieldOfView = k.fov || '85deg';
+    iv.fieldOfView = k.fov || '100deg';
     iv.jumpCameraToGoal();
   }
   onNear($('interior'), function () {
@@ -295,7 +296,7 @@
     if (on) iv.setAttribute('auto-rotate', ''); else iv.removeAttribute('auto-rotate');
   });
   $('int-reset').addEventListener('click', function () {
-    if (iTarget) { iv.cameraTarget = iTarget; iv.cameraOrbit = iOrbit; iv.fieldOfView = (S.interiorKamera || {}).fov || '85deg'; iv.jumpCameraToGoal(); }
+    if (iTarget) { iv.cameraTarget = iTarget; iv.cameraOrbit = iOrbit; iv.fieldOfView = (S.interiorKamera || {}).fov || '100deg'; iv.jumpCameraToGoal(); }
   });
 
   /* ========== BAGIAN CANDI (satu tampil, pilih lewat tab) ========== */
@@ -367,7 +368,11 @@
       });
       panels.forEach(function (p) { p.hidden = p.getAttribute('data-bagian') !== key; });
       var panel = panelFor(key);
-      if (panel) loadModel(panel);
+      if (panel) {
+        var slot = panel.querySelector('.bagian-tabs-slot'), bar = document.querySelector('.bagian-tabs');
+        if (slot && bar && bar.parentNode !== slot) slot.appendChild(bar);
+        loadModel(panel);
+      }
     }
     tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('data-tab')); }); });
     panels.forEach(fill);
@@ -455,6 +460,27 @@
       img.onload = function () { img.hidden = false; };
       img.src = p.foto;
     }
+  })();
+
+  /* ========== PEMBANTU + UCAPAN TERIMA KASIH ========== */
+  (function () {
+    var list = S.pembantu || [], ul = $('helpers-list');
+    if (!list.length && !S.terimaKasih) return;
+    list.forEach(function (p) {
+      var li = document.createElement('li'), av = document.createElement('div'), ini = document.createElement('span'), nm = document.createElement('div');
+      av.className = 'avatar'; av.setAttribute('aria-hidden', 'true');
+      ini.textContent = p.nama.split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
+      av.appendChild(ini);
+      if (p.foto) {
+        var im = document.createElement('img'); im.alt = ''; im.hidden = true;
+        im.onload = function () { im.hidden = false; };
+        im.src = p.foto; av.appendChild(im);
+      }
+      nm.className = 'helper-name'; nm.textContent = p.nama;
+      li.appendChild(av); li.appendChild(nm); ul.appendChild(li);
+    });
+    if (S.terimaKasih) { var t = $('thanks'); t.textContent = S.terimaKasih; t.hidden = false; }
+    $('helpers').hidden = false;
   })();
 
   /* ========== FOTO LAPANGAN ========== */
