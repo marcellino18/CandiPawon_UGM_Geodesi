@@ -213,16 +213,32 @@
     pick(e.clientX, e.clientY);
   });
 
-  /* ========== INTERIOR ========== */
+  /* ========== INTERIOR (kamera di dalam bilik) ========== */
   var iv = $('viewer-interior'), iEmpty = $('interior-empty'), iStat = $('interior-status'), iCtl = $('interior-controls');
-  var iOrbit = null;
+  var iTarget = null, iOrbit = '90deg 90deg 0.02m';
+  function interiorCamera() {
+    var k = S.interiorKamera || {};
+    var d = iv.getDimensions(), c = iv.getBoundingBoxCenter();
+    var y = typeof k.y === 'number' ? k.y : c.y;
+    var cx = typeof k.x === 'number' ? k.x : c.x, cz = typeof k.z === 'number' ? k.z : c.z;
+    var r = Math.max(0.02, Math.max(d.x, d.y, d.z) * 0.002);
+    iTarget = cx + 'm ' + y + 'm ' + cz + 'm';
+    iOrbit = '90deg 90deg ' + r + 'm';
+    iv.setAttribute('min-camera-orbit', '-Infinity 35deg ' + r + 'm');
+    iv.setAttribute('max-camera-orbit', 'Infinity 140deg ' + r + 'm');
+    iv.setAttribute('disable-zoom', '');
+    iv.setAttribute('disable-pan', '');
+    iv.cameraTarget = iTarget;
+    iv.cameraOrbit = iOrbit;
+    iv.fieldOfView = k.fov || '85deg';
+    iv.jumpCameraToGoal();
+  }
   onNear($('interior'), function () {
     exists(S.interior).then(function (ok) {
       if (!ok) return;
       viewerReady.then(function () {
         iEmpty.hidden = true; iCtl.hidden = false; iStat.hidden = false;
-        iv.setAttribute('min-camera-orbit', 'auto auto 0.05m');
-        iv.addEventListener('load', function () { iStat.hidden = true; iOrbit = iv.getCameraOrbit().toString(); });
+        iv.addEventListener('load', function () { iStat.hidden = true; interiorCamera(); });
         iv.addEventListener('error', function () {
           iStat.hidden = false; iStat.textContent = 'Interior gagal dimuat.'; iCtl.hidden = true;
         });
@@ -234,22 +250,80 @@
       });
     });
   });
-  $('int-wide').addEventListener('click', function () {
-    var on = this.getAttribute('aria-pressed') !== 'true';
-    this.setAttribute('aria-pressed', String(on));
-    iv.fieldOfView = on ? '80deg' : 'auto';
-  });
   $('int-rotate').addEventListener('click', function () {
     var on = this.getAttribute('aria-pressed') !== 'true';
     this.setAttribute('aria-pressed', String(on));
     if (on) iv.setAttribute('auto-rotate', ''); else iv.removeAttribute('auto-rotate');
   });
   $('int-reset').addEventListener('click', function () {
-    iv.cameraTarget = 'auto auto auto';
-    if (iOrbit) iv.cameraOrbit = iOrbit;
-    iv.fieldOfView = 'auto';
-    $('int-wide').setAttribute('aria-pressed', 'false');
-    iv.jumpCameraToGoal();
+    if (iTarget) { iv.cameraTarget = iTarget; iv.cameraOrbit = iOrbit; iv.fieldOfView = (S.interiorKamera || {}).fov || '85deg'; iv.jumpCameraToGoal(); }
+  });
+
+  /* ========== TIGA BAGIAN CANDI ========== */
+  (function () {
+    var data = S.bagian || {};
+    function dash(v) { return (v === '' || v == null) ? '—' : v; }
+    [].slice.call(document.querySelectorAll('section.bagian')).forEach(function (sec) {
+      var d = data[sec.getAttribute('data-bagian')] || {};
+      function set(f, v) { var el = sec.querySelector('[data-f="' + f + '"]'); if (el) el.textContent = dash(v); }
+      set('fisik', d.fisik); set('tinggi', d.tinggi); set('dimensi', d.dimensi);
+      set('mk', (d.material || d.kondisi) ? dash(d.material) + ' · ' + dash(d.kondisi) : '');
+      set('makna', d.makna); set('ornamen', d.ornamen);
+      set('fisik-lead', d.fisik ? 'Model 3D bagian ' + d.fisik.toLowerCase() + ' Candi Pawon.' : '');
+      var mv = sec.querySelector('.bg-viewer'), empty = sec.querySelector('.bg-empty');
+      var st = sec.querySelector('.bg-status'), ctl = sec.querySelector('.bg-controls');
+      var rot = sec.querySelector('.bg-rotate'), rst = sec.querySelector('.bg-reset');
+      var orbit = null;
+      if (d.foto && d.foto.length) {
+        var box = sec.querySelector('.bg-galeri');
+        d.foto.forEach(function (f, i) {
+          var fig = document.createElement('figure'), im = document.createElement('img');
+          im.loading = 'lazy'; im.alt = (d.nama || '') + ' ' + (i + 1); im.src = f;
+          fig.appendChild(im); box.appendChild(fig);
+        });
+        sec.querySelector('.bg-foto').hidden = false;
+      }
+      onNear(sec, function () {
+        if (!d.model) return;
+        exists(d.model).then(function (ok) {
+          if (!ok) return;
+          viewerReady.then(function () {
+            empty.hidden = true; ctl.hidden = false; st.hidden = false;
+            mv.addEventListener('load', function () { st.hidden = true; orbit = mv.getCameraOrbit().toString(); });
+            mv.addEventListener('error', function () { st.hidden = false; st.textContent = 'Model gagal dimuat.'; ctl.hidden = true; });
+            mv.addEventListener('progress', function (ev) {
+              var p = ev.detail && ev.detail.totalProgress;
+              if (typeof p === 'number' && p < 1) st.textContent = 'Memuat model… ' + Math.round(p * 100) + '%';
+            });
+            mv.src = d.model;
+          });
+        });
+      });
+      rot.addEventListener('click', function () {
+        var on = rot.getAttribute('aria-pressed') !== 'true';
+        rot.setAttribute('aria-pressed', String(on));
+        if (on) mv.setAttribute('auto-rotate', ''); else mv.removeAttribute('auto-rotate');
+      });
+      rst.addEventListener('click', function () {
+        mv.cameraTarget = 'auto auto auto'; if (orbit) mv.cameraOrbit = orbit; mv.fieldOfView = 'auto'; mv.jumpCameraToGoal();
+      });
+    });
+    var refs = S.referensiBagian || [];
+    if (refs.length) {
+      var ul = $('ref-list');
+      refs.forEach(function (r) { var li = document.createElement('li'); li.textContent = r; ul.appendChild(li); });
+      $('referensi-bagian').hidden = false;
+    }
+  })();
+
+  /* ========== UKURAN FILE (petunjuk) ========== */
+  ['detail', 'ringan'].forEach(function (q) {
+    var el = $('sz-' + q);
+    if (!el) return;
+    fetch(MODELS[q], { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      var n = Number(r.headers.get('content-length'));
+      if (r.ok && n > 0) el.textContent = String(Math.round(n / 1048576));
+    }).catch(function () {});
   });
 
   /* ========== POINT CLOUD ========== */

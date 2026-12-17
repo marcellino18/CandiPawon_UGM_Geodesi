@@ -195,6 +195,7 @@ model-viewer {
 .eyebrow { margin: 0 0 0.4rem !important; font-size: 0.85rem !important; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent-text) !important; font-weight: 600; }
 
 .cards-3 { margin-top: 1.75rem; }
+.cards-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 1.25rem; }
 
 .section-block { }
 .section-last { }
@@ -351,3 +352,12 @@ body.menu-open { overflow: hidden; }
   .brand { font-size: 0.95rem; }
   .brand-sub { font-size: 0.7rem; margin-left: 0.25rem; }
 }
+
+/* ---------- tiga bagian candi ---------- */
+.info-text { margin-top: 1.5rem; max-width: 80ch; }
+.info-text h3 { font-size: 1.05rem; margin: 1.25rem 0 0.35rem; font-weight: 600; }
+.info-text p { margin: 0; color: var(--muted); line-height: 1.7; }
+.bagian .card-value { font-size: 1rem; }
+.ref-list { margin: 0; padding-left: 1.2rem; color: var(--muted); line-height: 1.7; max-width: 80ch; }
+@media (max-width: 1024px) { .cards-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .cards-4 { grid-template-columns: 1fr; } }

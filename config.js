@@ -17,8 +17,8 @@ window.SITE = {
   // Nilai akurasi. Isi angkanya saja, misalnya '12' (satuan ikut di bawah).
   // Selama masih kosong (''), web menampilkan tanda "—".
   akurasi: {
-    totalStation: { rmse3D: '', satuan: 'mm' },
-    pita: { horizontal: '', vertikal: '', satuan: 'mm' }
+    totalStation: { rmse3D: '0.0195', satuan: 'm' },
+    pita: { horizontal: '0.0145', vertikal: '0.0145', satuan: 'm' }
   },
 
   // Lokasi
@@ -37,5 +37,57 @@ window.SITE = {
   pointCloud: 'pointcloud/candi-pawon.las',
 
   // Model interior (hasil ekspor SketchUp, format GLB)
-  interior: 'model/interior.glb'
+  interior: 'model/interior.glb',
+
+  // Kamera interior (di dalam bilik), satuan meter pada koordinat model.
+  // y = tinggi mata (lantai bilik sekitar 1,70 m, jadi 3,20 = sekitar 1,5 m di atas lantai).
+  // x dan z dikosongkan = otomatis di tengah ruangan.
+  interiorKamera: { y: 3.2, fov: '85deg' },
+
+  // Tiga bagian candi. Setiap bagian menjadi satu section dengan model 3D sendiri.
+  // File model: taruh di folder "model". Kolom boleh dikosongkan, web menampilkan "—".
+  bagian: {
+    arupadatu: {
+      nama: 'Arupadatu',
+      model: 'model/bagian-arupadatu.glb',
+      fisik: 'Atap',
+      tinggi: 'dari 5,3635 m sampai 11,6087 m',
+      dimensi: '6,245 × 6,251 × 6,245 m',
+      material: 'Batu andesit',
+      kondisi: 'Terawat dengan baik',
+      makna: 'Arupadhatu merepresentasikan alam tertinggi atau alam tak berwujud (sphere of formlessness), tempat tercapainya kemurnian batin tertinggi tanpa keterikatan pada hawa nafsu maupun wujud jasmaniah. Pada puncak atapnya, struktur stupa melambangkan pencapaian kesempurnaan tertinggi serta penyatuan kesadaran menuju Nirwana.',
+      ornamen: 'Berbeda dari Borobudur yang berteras melingkar, atap Candi Pawon berbentuk persegi bersusun yang dihiasi deretan dagoba (stupa) berukuran kecil pada masing-masing sisinya serta satu dagoba/stupa utama yang lebih besar di bagian puncak.',
+      foto: []
+    },
+    rupadatu: {
+      nama: 'Rupadatu',
+      model: 'model/bagian-rupadatu.glb',
+      fisik: 'Tubuh (termasuk bilik)',
+      tinggi: 'dari 1,8053 m sampai 5,3635 m',
+      dimensi: '6,240 × 7,718 × 3,557 m',
+      material: 'Batu andesit',
+      kondisi: 'Terawat dengan baik',
+      makna: 'Rupadhatu merupakan alam antara atau alam berwujud (sphere of form) yang melambangkan tahapan transisi ketika manusia telah mulai membebaskan diri dari ikatan hawa nafsu duniawi, namun masih terikat oleh rupa dan bentuk. Dalam perjalanan spiritual menuju pencerahan, ranah ini mencerminkan disiplin batin dan pengamalan ajaran untuk menempuh jalan menuju kebuddhaan (mārga).',
+      ornamen: 'Berbentuk bilik tunggal (cella) yang ramping dengan satu pintu masuk berhias Kala-Makara (kepala Kala tanpa rahang bawah di atas ambang pintu yang terhubung bingkai lengkung ke sepasang makara). Dinding luarnya memuat relief berupa pohon kehidupan Kalpataru yang tumbuh dari jambangan dan diapit pundi-pundi serta sepasang Kinnara-Kinnari (makhluk setengah manusia setengah burung), ditambah dua jendela ventilasi kecil dengan pahatan kumuda di antaranya.',
+      foto: []
+    },
+    kamadatu: {
+      nama: 'Kamadatu',
+      model: 'model/bagian-kamadatu.glb',
+      fisik: 'Kaki (batur dan tangga)',
+      tinggi: 'dari 0 m sampai 1,8053 m',
+      dimensi: '9,529 × 11,864 × 1,703 m',
+      material: 'Batu andesit',
+      kondisi: 'Terawat dengan baik',
+      makna: 'Kamadhatu melambangkan ranah terbawah dalam kosmologi Buddhis, yakni alam nafsu (sphere of desire) tempat manusia masih terikat oleh hasrat duniawi dan hukum sebab-akibat (karma). Bagian ini merepresentasikan fondasi eksistensi dunia fana yang harus dilampaui sebelum mencapai kesucian spiritual.',
+      ornamen: 'Berupa batur setinggi sekitar 1,7 m yang menopang keseluruhan bangunan dengan tangga masuk dan pipi tangga berhias sepasang makara. Terdapat relief Kalpataru di sisi panil kanan tangga candi.',
+      foto: []
+    }
+  },
+
+  // Referensi untuk keterangan tiga bagian candi (isi sesuai naskah, format APA menyusul).
+  referensiBagian: [
+    'Rosalinda, H., Amzy, N., & Limbong, E. G. Perbandingan visualisasi motif Kalpataru pada berbagai candi peninggalan Mataram Kuno abad 8-10 Masehi.',
+    'Hidayati, N., & Arfinanti, N. Eksplorasi etnomatematika konsep geometri pada bangunan Candi Pawon.'
+  ]
 };
