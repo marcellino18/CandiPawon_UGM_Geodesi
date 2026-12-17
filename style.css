@@ -360,7 +360,7 @@ body.menu-open { overflow: hidden; }
 }
 
 /* ---------- tiga bagian candi ---------- */
-.info-text { margin-top: 1.5rem; max-width: 80ch; }
+.info-text { margin-top: 1.5rem; }
 .info-text h3 { font-size: 1.05rem; margin: 1.25rem 0 0.35rem; font-weight: 600; }
 .info-text p { margin: 0; color: var(--muted); line-height: 1.7; }
 .bagian-panel .card-value { font-size: 1rem; }
@@ -391,13 +391,13 @@ body.menu-open { overflow: hidden; }
 .pc-akuisisi { margin-top: -0.75rem; }
 
 /* ---------- sejarah dan makna ---------- */
-.accordion { display: grid; gap: 0.75rem; max-width: 80ch; }
-.accordion details { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
-.accordion summary { cursor: pointer; list-style: none; padding: 1rem 1.25rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.accordion summary::-webkit-details-marker { display: none; }
-.accordion summary::after { content: '+'; font-size: 1.3rem; line-height: 1; color: var(--accent-text); }
-.accordion details[open] summary::after { content: '–'; }
-.accordion summary:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: var(--radius); }
+.accordion { display: grid; gap: 0.75rem; }
+.accordion details, .fold { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.accordion summary, .fold > summary { cursor: pointer; list-style: none; padding: 1rem 1.25rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.accordion summary::-webkit-details-marker, .fold > summary::-webkit-details-marker { display: none; }
+.accordion summary::after, .fold > summary::after { content: '+'; font-size: 1.3rem; line-height: 1; color: var(--accent-text); }
+.accordion details[open] summary::after, .fold[open] > summary::after { content: '–'; }
+.accordion summary:focus-visible, .fold > summary:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: var(--radius); }
 .info-list { margin: 0; padding: 0 1.25rem 1.1rem 2.25rem; color: var(--muted); line-height: 1.7; }
 .info-list li { margin: 0 0 0.6rem; }
 .info-list strong { color: var(--ink); font-weight: 600; }
@@ -410,3 +410,17 @@ body.menu-open { overflow: hidden; }
 .helpers-list .avatar { width: 4rem; height: 4rem; font-size: 1.1rem; }
 .helper-name { font-weight: 600; }
 .thanks { margin: 1.25rem 0 0; color: var(--muted); max-width: 62ch; }
+
+/* ---------- lipatan (+ / –) dan tata letak melebar ---------- */
+.fold > p { margin: 0; padding: 0 1.25rem 1.1rem; color: var(--muted); line-height: 1.7; }
+.fold-main { margin-top: 1.5rem; }
+.section-text .text-cols { padding: 0 1.25rem 0.5rem; }
+.section-text .text-cols p { max-width: none; margin: 0 0 1rem; font-size: 1.02rem; line-height: 1.7; }
+.info-cols { display: grid; grid-template-columns: 1fr; gap: 0.75rem; align-items: start; }
+.info-text .info-cols + .bg-foto { margin-top: 1.25rem; }
+@media (min-width: 900px) {
+  .text-cols { column-count: 2; column-gap: 2.5rem; }
+  .info-cols { grid-template-columns: 1fr 1fr; }
+}
+.accordion { margin-top: 1.25rem; }
+#bagian .bagian-panel { margin-top: 1.25rem; }

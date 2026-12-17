@@ -14,7 +14,7 @@
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
   <script src="config.js"></script>
   <script type="module" src="vendor/model-viewer.min.js"></script>
@@ -111,10 +111,15 @@
       <p class="eyebrow">Skripsi · Teknik Geodesi UGM</p>
       <h1>Candi Pawon</h1>
       <p>Halaman ini menampilkan hasil pemodelan 3D Candi Pawon dari SketchUp, lengkap dengan interior, point cloud, hasil uji akurasi, dan dokumentasi lapangan.</p>
-      <p>Terletak di antara Candi Borobudur dan Candi Mendut, <strong>Candi Pawon</strong> menjadi salah satu peninggalan bersejarah yang memiliki keunikan tersendiri. Ketiga candi tersebut diperkirakan berada dalam satu garis lurus, yang diduga bukan sekadar kebetulan, melainkan berkaitan dengan konsep tertentu dalam ajaran Buddha. Letaknya yang berdekatan dengan aliran Sungai Progo dan Sungai Elo, serta tidak jauh dari pertemuan kedua sungai tersebut, semakin menambah daya tarik kawasan ini. Dalam perjalanan sejarahnya, Candi Pawon pertama kali dipugar oleh Th. van Erp pada tahun 1903.</p>
-      <p>Dari segi arsitektur, Candi Pawon memiliki denah berbentuk bujur sangkar dengan pintu masuk yang menghadap ke arah barat laut. Bangunan ini dihiasi berbagai relief, termasuk motif pohon kalpataru yang menghiasi bagian dindingnya. Pada tiga sisi bangunan terdapat masing-masing dua jendela yang terhubung langsung dengan ruang utama candi.</p>
-      <p>Seperti bangunan candi pada umumnya, Candi Pawon terdiri atas tiga bagian utama, yaitu 1) kaki candi disebut kamadatu melambangkan dunia manusia, 2) tubuh candi disebut rupadatu yang menggambarkan simbol dunia bebas dari nafsu, dan 3) atap candi disebut arupadatu melambangkan simbol bagi orang-orang yang tidak memiliki ketertarikan dan keinginan (Suka, 2022). Bagian kaki dan tubuhnya menampilkan ciri khas arsitektur Gaya Klasik Tua melalui hiasan bingkai padma, kumuda, dan bingkai rata. Keindahan ornamen juga terlihat pada tangga di sisi barat yang memiliki pipi tangga berbentuk lengkungan atau <em>voluut</em>, lengkap dengan ragam hias kala dan makara. Kepala kala dihubungkan dengan sepasang makara melalui bingkai melengkung, sementara dua pasang makara lainnya turut menghiasi bagian pipi tangga.</p>
-      <p>Di antara kaki dan tubuh candi terdapat selasar sempit yang dikenal sebagai <em>pradaksinapatha</em>, dengan lebar sekitar 30 sentimeter. Meskipun ruang utama Candi Pawon kini sudah kosong, keindahan relief dan detail arsitekturnya tetap menjadi bukti kekayaan seni serta warisan budaya Buddha pada masa lampau.</p>
+      <details class="fold fold-main" open>
+        <summary>Informasi Candi Pawon</summary>
+        <div class="text-cols">
+          <p>Terletak di antara Candi Borobudur dan Candi Mendut, <strong>Candi Pawon</strong> menjadi salah satu peninggalan bersejarah yang memiliki keunikan tersendiri. Ketiga candi tersebut diperkirakan berada dalam satu garis lurus, yang diduga bukan sekadar kebetulan, melainkan berkaitan dengan konsep tertentu dalam ajaran Buddha. Letaknya yang berdekatan dengan aliran Sungai Progo dan Sungai Elo, serta tidak jauh dari pertemuan kedua sungai tersebut, semakin menambah daya tarik kawasan ini. Dalam perjalanan sejarahnya, Candi Pawon pertama kali dipugar oleh Th. van Erp pada tahun 1903.</p>
+          <p>Dari segi arsitektur, Candi Pawon memiliki denah berbentuk bujur sangkar dengan pintu masuk yang menghadap ke arah barat laut. Bangunan ini dihiasi berbagai relief, termasuk motif pohon kalpataru yang menghiasi bagian dindingnya. Pada tiga sisi bangunan terdapat masing-masing dua jendela yang terhubung langsung dengan ruang utama candi.</p>
+          <p>Seperti bangunan candi pada umumnya, Candi Pawon terdiri atas tiga bagian utama, yaitu 1) kaki candi disebut kamadatu melambangkan dunia manusia, 2) tubuh candi disebut rupadatu yang menggambarkan simbol dunia bebas dari nafsu, dan 3) atap candi disebut arupadatu melambangkan simbol bagi orang-orang yang tidak memiliki ketertarikan dan keinginan (Suka, 2022). Bagian kaki dan tubuhnya menampilkan ciri khas arsitektur Gaya Klasik Tua melalui hiasan bingkai padma, kumuda, dan bingkai rata. Keindahan ornamen juga terlihat pada tangga di sisi barat yang memiliki pipi tangga berbentuk lengkungan atau <em>voluut</em>, lengkap dengan ragam hias kala dan makara. Kepala kala dihubungkan dengan sepasang makara melalui bingkai melengkung, sementara dua pasang makara lainnya turut menghiasi bagian pipi tangga.</p>
+          <p>Di antara kaki dan tubuh candi terdapat selasar sempit yang dikenal sebagai <em>pradaksinapatha</em>, dengan lebar sekitar 30 sentimeter. Meskipun ruang utama Candi Pawon kini sudah kosong, keindahan relief dan detail arsitekturnya tetap menjadi bukti kekayaan seni serta warisan budaya Buddha pada masa lampau.</p>
+        </div>
+      </details>
       <div class="cards cards-3">
         <div class="card"><span class="card-label">Software</span><span class="card-value">SketchUp</span></div>
         <div class="card"><span class="card-label">Format data</span><span class="card-value">GLB · LAS</span></div>
@@ -148,7 +153,6 @@
     <section id="bagian" class="band band-white">
       <div class="wrap section-block">
       <h2>Bagian candi</h2>
-      <p class="lead">Pilih Arupadatu, Rupadatu, atau Kamadatu lewat tombol di samping Reset tampilan.</p>
       <div class="bagian-panel" data-bagian="arupadatu" hidden>
         <p class="lead" data-f="fisik-lead"></p>
         <div class="viewer-card viewer-card-sm">
@@ -179,10 +183,10 @@
           <div class="card"><span class="card-label">Material · Kondisi</span><span class="card-value" data-f="mk">—</span></div>
         </div>
         <div class="info-text">
-          <h3>Makna filosofis</h3>
-          <p data-f="makna">—</p>
-          <h3>Elemen arsitektur dan ornamen</h3>
-          <p data-f="ornamen">—</p>
+          <div class="info-cols">
+            <details class="fold" open><summary>Makna filosofis</summary><p data-f="makna">—</p></details>
+            <details class="fold" open><summary>Elemen arsitektur dan ornamen</summary><p data-f="ornamen">—</p></details>
+          </div>
           <div class="bg-foto" hidden>
             <h3>Foto pendukung</h3>
             <div class="galeri bg-galeri"></div>
@@ -213,10 +217,10 @@
           <div class="card"><span class="card-label">Material · Kondisi</span><span class="card-value" data-f="mk">—</span></div>
         </div>
         <div class="info-text">
-          <h3>Makna filosofis</h3>
-          <p data-f="makna">—</p>
-          <h3>Elemen arsitektur dan ornamen</h3>
-          <p data-f="ornamen">—</p>
+          <div class="info-cols">
+            <details class="fold" open><summary>Makna filosofis</summary><p data-f="makna">—</p></details>
+            <details class="fold" open><summary>Elemen arsitektur dan ornamen</summary><p data-f="ornamen">—</p></details>
+          </div>
           <div class="bg-foto" hidden>
             <h3>Foto pendukung</h3>
             <div class="galeri bg-galeri"></div>
@@ -247,10 +251,10 @@
           <div class="card"><span class="card-label">Material · Kondisi</span><span class="card-value" data-f="mk">—</span></div>
         </div>
         <div class="info-text">
-          <h3>Makna filosofis</h3>
-          <p data-f="makna">—</p>
-          <h3>Elemen arsitektur dan ornamen</h3>
-          <p data-f="ornamen">—</p>
+          <div class="info-cols">
+            <details class="fold" open><summary>Makna filosofis</summary><p data-f="makna">—</p></details>
+            <details class="fold" open><summary>Elemen arsitektur dan ornamen</summary><p data-f="ornamen">—</p></details>
+          </div>
           <div class="bg-foto" hidden>
             <h3>Foto pendukung</h3>
             <div class="galeri bg-galeri"></div>
@@ -343,7 +347,6 @@
     <section id="sejarah" class="band band-mint">
       <div class="wrap section-block">
       <h2>Sejarah dan makna Candi Pawon</h2>
-      <p class="lead">Klik salah satu judul untuk membuka keterangannya.</p>
       <div class="accordion">
         <details open>
           <summary>Identitas, lokasi, &amp; latar belakang sejarah</summary>
