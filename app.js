@@ -371,6 +371,12 @@
     }
     tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('data-tab')); }); });
     panels.forEach(fill);
+    var refs = S.referensiBagian || [];
+    if (refs.length) {
+      var ul = $('ref-list');
+      refs.forEach(function (r) { var li = document.createElement('li'); li.textContent = r; ul.appendChild(li); });
+      $('referensi-bagian').hidden = false;
+    }
     show('arupadatu');
   })();
 

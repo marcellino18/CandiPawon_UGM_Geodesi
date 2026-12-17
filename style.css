@@ -225,6 +225,8 @@ model-viewer {
 .range input { accent-color: var(--accent); width: 7rem; }
 a.btn { display: inline-flex; align-items: center; justify-content: center; }
 
+.ref-list { margin: 0; padding-left: 1.2rem; color: var(--muted); line-height: 1.7; max-width: 80ch; }
+
 /* alat ukur */
 .measure-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
 .measure-svg line { stroke: var(--accent-text); stroke-width: 2; stroke-linecap: round; }
