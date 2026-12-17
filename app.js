@@ -387,7 +387,7 @@
 
   /* ========== POINT CLOUD ========== */
   var pcBox = $('pc-view'), pcEmpty = $('pc-empty'), pcStat = $('pc-status'), pcInfo = $('pc-info');
-  var pcMode = $('pc-mode'), pcSize = $('pc-size'), pcReset = $('pc-reset'), pcOpen = $('pc-open'), pcFile = $('pc-file');
+  var pcMode = $('pc-mode'), pcSize = $('pc-size'), pcReset = $('pc-reset');
   var pc = null;
   function pcViewer() {
     if (!pc && window.PointCloudKit) {
@@ -425,8 +425,6 @@
         .catch(function () { pcStat.textContent = 'Point cloud gagal diunduh.'; });
     });
   });
-  pcOpen.addEventListener('click', function () { pcFile.click(); });
-  pcFile.addEventListener('change', function () { if (pcFile.files[0]) pcLoad(pcFile.files[0]); pcFile.value = ''; });
   pcMode.addEventListener('change', function () { if (pc) pcMode.value = pc.setMode(pcMode.value); });
   pcSize.addEventListener('input', function () { if (pc) pc.setSize(Number(pcSize.value)); });
   pcReset.addEventListener('click', function () { if (pc) pc.reset(); });
@@ -483,21 +481,49 @@
     $('helpers').hidden = false;
   })();
 
-  /* ========== FOTO LAPANGAN ========== */
+  /* ========== FOTO LAPANGAN (kartu geser samping) ========== */
   (function () {
     var box = $('galeri'), empty = $('galeri-empty');
     var lb = $('lightbox'), lbImg = $('lb-img'), lbCap = $('lb-cap');
+    var prev = $('car-prev'), next = $('car-next'), dots = $('car-dots');
+    function cards() { return [].slice.call(box.querySelectorAll('.car-card:not([hidden])')); }
+    function step() { var c = cards()[0]; return c ? c.getBoundingClientRect().width + 20 : box.clientWidth; }
+    function current() { return Math.max(0, Math.min(cards().length - 1, Math.round(box.scrollLeft / step()))); }
+    function sync() {
+      var n = cards().length, i = current();
+      if (dots.children.length !== n) {
+        dots.innerHTML = '';
+        for (var k = 0; k < n; k++) (function (k) {
+          var d = document.createElement('button');
+          d.type = 'button'; d.className = 'car-dot'; d.setAttribute('aria-label', 'Foto ' + (k + 1));
+          d.addEventListener('click', function () { box.scrollTo({ left: k * step(), behavior: 'smooth' }); });
+          dots.appendChild(d);
+        })(k);
+      }
+      [].forEach.call(dots.children, function (d, k) { d.classList.toggle('on', k === i); });
+      prev.disabled = i <= 0; next.disabled = i >= n - 1;
+    }
+    var tick = 0;
+    box.addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(function () { tick = 0; sync(); }); });
+    prev.addEventListener('click', function () { box.scrollBy({ left: -step(), behavior: 'smooth' }); });
+    next.addEventListener('click', function () { box.scrollBy({ left: step(), behavior: 'smooth' }); });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+    });
+    window.addEventListener('resize', sync);
     function add(src, cap) {
-      var f = document.createElement('figure');
+      var f = document.createElement('figure'); f.className = 'car-card';
+      var t = document.createElement('figcaption'); t.className = 'car-text'; t.textContent = cap;
+      var m = document.createElement('div'); m.className = 'car-media';
       var im = document.createElement('img');
       im.loading = 'lazy'; im.decoding = 'async'; im.alt = cap; im.src = src;
-      f.appendChild(im);
-      if (cap) { var c = document.createElement('figcaption'); c.textContent = cap; f.appendChild(c); }
-      f.addEventListener('click', function () {
+      m.appendChild(im); f.appendChild(t); f.appendChild(m);
+      m.addEventListener('click', function () {
         lbImg.src = src; lbImg.alt = cap; lbCap.textContent = cap;
         if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
       });
-      box.appendChild(f); empty.hidden = true;
+      box.appendChild(f); empty.hidden = true; sync();
     }
     var list = S.fotoLapangan || [];
     if (list.length) {
@@ -519,8 +545,35 @@
         })(0);
       })(1);
     }
+    sync();
     lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
     $('lb-close').addEventListener('click', function () { lb.close(); });
+  })();
+
+  /* ========== ANIMASI SCROLL (naik saat turun, turun saat naik) ========== */
+  (function () {
+    var els = [].slice.call(document.querySelectorAll('.band .wrap > *'));
+    if (!('IntersectionObserver' in window)) return;
+    var idx = 0;
+    els.forEach(function (el) {
+      el.classList.add('reveal');
+      el.style.setProperty('--d', ((idx++ % 3) * 90) + 'ms');
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) e.target.classList.add('in');
+        else if (e.boundingClientRect.top > 0) e.target.classList.remove('in');
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+
+  /* ========== MENU ATAS MENGECIL SAAT SCROLL ========== */
+  (function () {
+    var nav = document.querySelector('.nav');
+    if (!nav) return;
+    function f() { nav.classList.toggle('scrolled', window.scrollY > 24); }
+    window.addEventListener('scroll', f, { passive: true }); f();
   })();
 })();
 

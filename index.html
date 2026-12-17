@@ -106,7 +106,7 @@
     </section>
 
     <!-- TENTANG -->
-    <section id="tentang" class="band band-white">
+    <section id="tentang" class="band band-white band-intro">
       <div class="wrap section-text">
       <p class="eyebrow">Skripsi · Teknik Geodesi UGM</p>
       <h1>Candi Pawon</h1>
@@ -132,7 +132,7 @@
     <section id="interior" class="band band-mint">
       <div class="wrap section-block">
       <h2>Interior 3D</h2>
-      <p class="lead">Tampilan dari dalam bilik Candi Pawon. Geser untuk menengok ke sekeliling ruangan.</p>
+      <p class="lead">Tampilan dari dalam bilik Candi Pawon.</p>
       <div class="viewer-card viewer-card-sm">
         <model-viewer id="viewer-interior" alt="Model 3D interior Candi Pawon" camera-controls touch-action="pan-y" exposure="1.1" shadow-intensity="0" interaction-prompt="none"></model-viewer>
         <div id="interior-empty" class="empty-state">
@@ -268,7 +268,6 @@
     <section id="pointcloud" class="band band-mint">
       <div class="wrap section-block">
       <h2>Point cloud (.LAS)</h2>
-      <p class="lead">Data point cloud hasil pengukuran ditampilkan langsung di browser. Kamu juga bisa membuka file .las sendiri, filenya dibaca di perangkatmu dan tidak diunggah ke mana pun.</p>
       <p class="lead pc-akuisisi"><strong>Akuisisi data:</strong> pengambilan data dilakukan menggunakan LiDAR SLAM Leica BLK2GO.</p>
       <div class="viewer-card viewer-card-sm">
         <div id="pc-view" class="pc-view"></div>
@@ -279,8 +278,6 @@
         <div id="pc-status" class="status" role="status" hidden></div>
       </div>
       <div class="controls">
-        <button id="pc-open" class="btn btn-primary" type="button" aria-pressed="false">Buka file .las</button>
-        <input id="pc-file" type="file" accept=".las,.LAS" hidden>
         <select id="pc-mode" class="select" aria-label="Warna titik" disabled>
           <option value="rgb">Warna asli (RGB)</option>
           <option value="tinggi">Berdasarkan ketinggian</option>
@@ -321,10 +318,18 @@
       <div class="wrap section-block">
       <h2>Foto lapangan</h2>
       <p class="lead">Dokumentasi kegiatan pengukuran di lokasi.</p>
-      <div id="galeri" class="galeri"></div>
-      <div id="galeri-empty" class="empty-state empty-inline">
-        <strong>Foto lapangan segera ditambahkan</strong>
-        <span>Dokumentasi pengukuran akan tampil di sini.</span>
+      <div class="carousel">
+        <div id="galeri" class="car-track" tabindex="0" aria-label="Foto lapangan, geser ke samping">
+          <div id="galeri-empty" class="car-card car-empty">
+            <p class="car-text">Foto lapangan segera ditambahkan. <span>Dokumentasi kegiatan pengukuran akan tampil di sini.</span></p>
+            <div class="car-media car-ph"></div>
+          </div>
+        </div>
+        <div class="car-ctrl">
+          <button class="car-btn" id="car-prev" type="button" aria-label="Foto sebelumnya"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="car-dots" id="car-dots" role="group" aria-label="Pilih foto"></div>
+          <button class="car-btn" id="car-next" type="button" aria-label="Foto berikutnya"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
       </div>
     </div>
     </section>
