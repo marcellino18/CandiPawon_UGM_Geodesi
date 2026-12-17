@@ -99,7 +99,45 @@
     el.tabIndex = -1;
     el.setAttribute('aria-hidden', 'true');
     viewer.appendChild(el);
-    return { el: el, name: 'hotspot-pin' + n, p: [hit.position.x, hit.position.y, hit.position.z] };
+    var pin = { el: el, name: 'hotspot-pin' + n, p: [hit.position.x, hit.position.y, hit.position.z], item: null };
+    enableDrag(pin);
+    return pin;
+  }
+  function recalc(it) {
+    var a = it.a.p, b = it.b.p;
+    var dx = (b[0] - a[0]) * scale, dy = (b[1] - a[1]) * scale, dz = (b[2] - a[2]) * scale;
+    it.dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    it.dh = Math.sqrt(dx * dx + dz * dz); it.dv = Math.abs(dy);
+    it.text.textContent = fmtLen(it.dist);
+  }
+  /* titik ukur bisa dipegang lalu digeser ke posisi lain di permukaan model */
+  function enableDrag(pin) {
+    var el = pin.el, active = false;
+    el.addEventListener('pointerdown', function (e) {
+      if (!measuring) return;
+      e.stopPropagation(); e.preventDefault();
+      active = true; try { el.setPointerCapture(e.pointerId); } catch (x) {}
+      el.classList.add('dragging');
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!active) return;
+      e.stopPropagation();
+      var hit = viewer.positionAndNormalFromPoint(e.clientX, e.clientY);
+      if (!hit) return;
+      pin.p = [hit.position.x, hit.position.y, hit.position.z];
+      el.setAttribute('data-position', hit.position.toString());
+      el.setAttribute('data-normal', hit.normal.toString());
+      viewer.updateHotspot({ name: pin.name, position: hit.position.toString(), normal: hit.normal.toString() });
+      if (pin.item) { recalc(pin.item); renderList(); }
+      draw();
+    });
+    function end(e) {
+      if (!active) return;
+      active = false; e.stopPropagation();
+      try { el.releasePointerCapture(e.pointerId); } catch (x) {}
+      el.classList.remove('dragging');
+    }
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   }
   function removePin(p) { if (p && p.el.parentNode) p.el.parentNode.removeChild(p.el); }
 
@@ -132,7 +170,7 @@
   function updateHint() {
     hintEl.textContent = pending
       ? 'Titik pertama sudah dipilih. Pilih titik kedua.'
-      : 'Ketuk atau klik dua titik pada permukaan model untuk mengukur jarak lurus (skala meter asli). Model dikunci, zoom tetap bisa. Matikan Ukur untuk memutar atau menggeser.';
+      : 'Ketuk atau klik dua titik pada permukaan model untuk mengukur jarak lurus (skala meter asli). Tahan lalu geser titik untuk memindahkannya. Model dikunci, zoom tetap bisa. Matikan Ukur untuk memutar atau menggeser.';
   }
   function finish(a, b) {
     var dx = (b.p[0] - a.p[0]) * scale, dy = (b.p[1] - a.p[1]) * scale, dz = (b.p[2] - a.p[2]) * scale;
@@ -146,6 +184,7 @@
     };
     text.textContent = fmtLen(it.dist);
     a.el.classList.remove('pending');
+    a.item = it; b.item = it;
     items.push(it); renderList();
   }
   function pick(clientX, clientY) {
@@ -259,44 +298,55 @@
     if (iTarget) { iv.cameraTarget = iTarget; iv.cameraOrbit = iOrbit; iv.fieldOfView = (S.interiorKamera || {}).fov || '85deg'; iv.jumpCameraToGoal(); }
   });
 
-  /* ========== TIGA BAGIAN CANDI ========== */
+  /* ========== BAGIAN CANDI (satu tampil, pilih lewat tab) ========== */
   (function () {
     var data = S.bagian || {};
     function dash(v) { return (v === '' || v == null) ? '—' : v; }
-    [].slice.call(document.querySelectorAll('section.bagian')).forEach(function (sec) {
-      var d = data[sec.getAttribute('data-bagian')] || {};
-      function set(f, v) { var el = sec.querySelector('[data-f="' + f + '"]'); if (el) el.textContent = dash(v); }
+    var tabs = [].slice.call(document.querySelectorAll('.bagian-tab'));
+    var panels = [].slice.call(document.querySelectorAll('.bagian-panel'));
+    var loaded = {};
+    function panelFor(key) {
+      for (var i = 0; i < panels.length; i++) if (panels[i].getAttribute('data-bagian') === key) return panels[i];
+      return null;
+    }
+    function fill(panel) {
+      var key = panel.getAttribute('data-bagian'), d = data[key] || {};
+      function set(f, v) { var el = panel.querySelector('[data-f="' + f + '"]'); if (el) el.textContent = dash(v); }
       set('fisik', d.fisik); set('tinggi', d.tinggi); set('dimensi', d.dimensi);
       set('mk', (d.material || d.kondisi) ? dash(d.material) + ' · ' + dash(d.kondisi) : '');
       set('makna', d.makna); set('ornamen', d.ornamen);
       set('fisik-lead', d.fisik ? 'Model 3D bagian ' + d.fisik.toLowerCase() + ' Candi Pawon.' : '');
-      var mv = sec.querySelector('.bg-viewer'), empty = sec.querySelector('.bg-empty');
-      var st = sec.querySelector('.bg-status'), ctl = sec.querySelector('.bg-controls');
-      var rot = sec.querySelector('.bg-rotate'), rst = sec.querySelector('.bg-reset');
-      var orbit = null;
       if (d.foto && d.foto.length) {
-        var box = sec.querySelector('.bg-galeri');
+        var box = panel.querySelector('.bg-galeri');
         d.foto.forEach(function (f, i) {
           var fig = document.createElement('figure'), im = document.createElement('img');
           im.loading = 'lazy'; im.alt = (d.nama || '') + ' ' + (i + 1); im.src = f;
           fig.appendChild(im); box.appendChild(fig);
         });
-        sec.querySelector('.bg-foto').hidden = false;
+        panel.querySelector('.bg-foto').hidden = false;
       }
-      onNear(sec, function () {
-        if (!d.model) return;
-        exists(d.model).then(function (ok) {
-          if (!ok) return;
-          viewerReady.then(function () {
-            empty.hidden = true; ctl.hidden = false; st.hidden = false;
-            mv.addEventListener('load', function () { st.hidden = true; orbit = mv.getCameraOrbit().toString(); });
-            mv.addEventListener('error', function () { st.hidden = false; st.textContent = 'Model gagal dimuat.'; ctl.hidden = true; });
-            mv.addEventListener('progress', function (ev) {
-              var p = ev.detail && ev.detail.totalProgress;
-              if (typeof p === 'number' && p < 1) st.textContent = 'Memuat model… ' + Math.round(p * 100) + '%';
-            });
-            mv.src = d.model;
+    }
+    function loadModel(panel) {
+      var key = panel.getAttribute('data-bagian');
+      if (loaded[key]) return;
+      loaded[key] = true;
+      var d = data[key] || {};
+      if (!d.model) return;
+      var mv = panel.querySelector('.bg-viewer'), empty = panel.querySelector('.bg-empty');
+      var st = panel.querySelector('.bg-status'), ctl = panel.querySelector('.bg-controls');
+      var rot = panel.querySelector('.bg-rotate'), rst = panel.querySelector('.bg-reset');
+      var orbit = null;
+      exists(d.model).then(function (ok) {
+        if (!ok) return;
+        viewerReady.then(function () {
+          empty.hidden = true; ctl.hidden = false; st.hidden = false;
+          mv.addEventListener('load', function () { st.hidden = true; orbit = mv.getCameraOrbit().toString(); });
+          mv.addEventListener('error', function () { st.hidden = false; st.textContent = 'Model gagal dimuat.'; ctl.hidden = true; });
+          mv.addEventListener('progress', function (ev) {
+            var p = ev.detail && ev.detail.totalProgress;
+            if (typeof p === 'number' && p < 1) st.textContent = 'Memuat model… ' + Math.round(p * 100) + '%';
           });
+          mv.src = d.model;
         });
       });
       rot.addEventListener('click', function () {
@@ -307,24 +357,22 @@
       rst.addEventListener('click', function () {
         mv.cameraTarget = 'auto auto auto'; if (orbit) mv.cameraOrbit = orbit; mv.fieldOfView = 'auto'; mv.jumpCameraToGoal();
       });
-    });
-    var refs = S.referensiBagian || [];
-    if (refs.length) {
-      var ul = $('ref-list');
-      refs.forEach(function (r) { var li = document.createElement('li'); li.textContent = r; ul.appendChild(li); });
-      $('referensi-bagian').hidden = false;
     }
+    function show(key) {
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-tab') === key;
+        t.setAttribute('aria-selected', String(on));
+        t.classList.toggle('aktif', on);
+        t.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach(function (p) { p.hidden = p.getAttribute('data-bagian') !== key; });
+      var panel = panelFor(key);
+      if (panel) loadModel(panel);
+    }
+    tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('data-tab')); }); });
+    panels.forEach(fill);
+    show('arupadatu');
   })();
-
-  /* ========== UKURAN FILE (petunjuk) ========== */
-  ['detail', 'ringan'].forEach(function (q) {
-    var el = $('sz-' + q);
-    if (!el) return;
-    fetch(MODELS[q], { method: 'HEAD', cache: 'no-store' }).then(function (r) {
-      var n = Number(r.headers.get('content-length'));
-      if (r.ok && n > 0) el.textContent = String(Math.round(n / 1048576));
-    }).catch(function () {});
-  });
 
   /* ========== POINT CLOUD ========== */
   var pcBox = $('pc-view'), pcEmpty = $('pc-empty'), pcStat = $('pc-status'), pcInfo = $('pc-info');

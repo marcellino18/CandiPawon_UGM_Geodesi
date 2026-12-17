@@ -232,10 +232,13 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
 .pin {
   display: block; width: 14px; height: 14px; padding: 0; border-radius: 50%;
   background: var(--accent-text); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.35);
-  pointer-events: none; transition: opacity 0.2s ease;
+  pointer-events: none; transition: opacity 0.2s ease; touch-action: none;
   --min-hotspot-opacity: 0.25;
 }
 .pin.pending { background: #F59E0B; }
+#card-main.measuring .pin { pointer-events: auto; cursor: grab; }
+#card-main.measuring .pin::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
+.pin.dragging { cursor: grabbing; transform: scale(1.25); }
 #card-main.measuring model-viewer { cursor: crosshair; }
 .measure-badge {
   position: absolute; top: 0.75rem; left: 0.75rem; z-index: 3;
@@ -357,7 +360,16 @@ body.menu-open { overflow: hidden; }
 .info-text { margin-top: 1.5rem; max-width: 80ch; }
 .info-text h3 { font-size: 1.05rem; margin: 1.25rem 0 0.35rem; font-weight: 600; }
 .info-text p { margin: 0; color: var(--muted); line-height: 1.7; }
-.bagian .card-value { font-size: 1rem; }
-.ref-list { margin: 0; padding-left: 1.2rem; color: var(--muted); line-height: 1.7; max-width: 80ch; }
+.bagian-panel .card-value { font-size: 1rem; }
+.bagian-tabs { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin: 0 0 1.5rem; }
+.bagian-tab {
+  font: inherit; font-size: 0.95rem; color: var(--ink); cursor: pointer;
+  min-height: 2.75rem; padding: 0 1.25rem; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.bagian-tab:hover { border-color: var(--accent-text); }
+.bagian-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bagian-tab:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 @media (max-width: 1024px) { .cards-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .cards-4 { grid-template-columns: 1fr; } }

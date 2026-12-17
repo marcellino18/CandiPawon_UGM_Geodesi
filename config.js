@@ -85,9 +85,4 @@ window.SITE = {
     }
   },
 
-  // Referensi untuk keterangan tiga bagian candi (isi sesuai naskah, format APA menyusul).
-  referensiBagian: [
-    'Rosalinda, H., Amzy, N., & Limbong, E. G. Perbandingan visualisasi motif Kalpataru pada berbagai candi peninggalan Mataram Kuno abad 8-10 Masehi.',
-    'Hidayati, N., & Arfinanti, N. Eksplorasi etnomatematika konsep geometri pada bangunan Candi Pawon.'
-  ]
 };

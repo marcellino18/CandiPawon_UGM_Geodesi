@@ -29,7 +29,7 @@
       <nav class="nav-links" aria-label="Navigasi utama">
         <a href="#model">Model 3D</a>
         <a href="#interior">Interior</a>
-        <a href="#arupadatu">Bagian</a>
+        <a href="#bagian">Bagian</a>
         <a href="#pointcloud">Point Cloud</a>
         <a href="#akurasi">Akurasi</a>
         <a href="#foto">Foto</a>
@@ -52,9 +52,7 @@
     <nav class="menu-links" aria-label="Menu utama">
       <a href="#model">Model 3D</a>
       <a href="#interior">Interior</a>
-      <a href="#arupadatu">Arupadatu</a>
-      <a href="#rupadatu">Rupadatu</a>
-      <a href="#kamadatu">Kamadatu</a>
+      <a href="#bagian">Bagian</a>
       <a href="#pointcloud">Point Cloud</a>
       <a href="#akurasi">Akurasi</a>
       <a href="#foto">Foto</a>
@@ -92,7 +90,6 @@
         <button id="btn-rotate" class="btn btn-primary" type="button" aria-pressed="true">Putar otomatis</button>
         <button id="btn-reset" class="btn btn-ghost" type="button">Reset tampilan</button>
       </div>
-      <p class="hint">Geser untuk memutar, gulir atau cubit untuk memperbesar. Pilih Detail Tinggi (± <span id="sz-detail">89</span> MB) untuk laptop, Ringan (± <span id="sz-ringan">26</span> MB) untuk ponsel.</p>
 
       <div id="measure-panel" class="measure-panel" hidden>
         <div class="measure-head">
@@ -141,109 +138,107 @@
     </section>
 
 
-    <!-- BAGIAN: Arupadatu -->
-    <section id="arupadatu" class="band band-white bagian" data-bagian="arupadatu">
+    <!-- BAGIAN CANDI: satu bagian tampil, pilih lewat tab -->
+    <section id="bagian" class="band band-white">
       <div class="wrap section-block">
-      <h2>Arupadatu</h2>
-      <p class="lead" data-f="fisik-lead"></p>
-      <div class="viewer-card viewer-card-sm">
-        <model-viewer class="bg-viewer" alt="Model 3D Arupadatu Candi Pawon" camera-controls touch-action="pan-y" exposure="1.1" shadow-intensity="0" interaction-prompt="none" auto-rotate></model-viewer>
-        <div class="empty-state bg-empty">
-          <strong>Model Arupadatu segera ditambahkan</strong>
-          <span>Model bagian ini belum diunggah.</span>
+      <h2>Bagian candi</h2>
+      <p class="lead">Pilih bagian candi untuk melihat model 3D dan keterangannya.</p>
+      <div class="bagian-tabs" role="tablist" aria-label="Pilih bagian candi">
+        <button class="bagian-tab" type="button" role="tab" data-tab="arupadatu" aria-selected="true">Arupadatu</button>
+        <button class="bagian-tab" type="button" role="tab" data-tab="rupadatu" aria-selected="false">Rupadatu</button>
+        <button class="bagian-tab" type="button" role="tab" data-tab="kamadatu" aria-selected="false">Kamadatu</button>
+      </div>
+      <div class="bagian-panel" data-bagian="arupadatu" hidden>
+        <p class="lead" data-f="fisik-lead"></p>
+        <div class="viewer-card viewer-card-sm">
+          <model-viewer class="bg-viewer" alt="Model 3D Arupadatu Candi Pawon" camera-controls touch-action="pan-y" exposure="1.1" shadow-intensity="0" interaction-prompt="none" auto-rotate></model-viewer>
+          <div class="empty-state bg-empty">
+            <strong>Model Arupadatu segera ditambahkan</strong>
+            <span>Model bagian ini belum diunggah.</span>
+          </div>
+          <div class="status bg-status" role="status" hidden>Memuat model…</div>
         </div>
-        <div class="status bg-status" role="status" hidden>Memuat model…</div>
-      </div>
-      <div class="controls bg-controls" hidden>
-        <button class="btn btn-primary bg-rotate" type="button" aria-pressed="true">Putar otomatis</button>
-        <button class="btn btn-ghost bg-reset" type="button">Reset tampilan</button>
-      </div>
-      <div class="cards cards-4 info-cards">
-        <div class="card"><span class="card-label">Bagian fisik</span><span class="card-value" data-f="fisik">—</span></div>
-        <div class="card"><span class="card-label">Rentang tinggi di model</span><span class="card-value" data-f="tinggi">—</span></div>
-        <div class="card"><span class="card-label">Dimensi (P × L × T)</span><span class="card-value" data-f="dimensi">—</span></div>
-        <div class="card"><span class="card-label">Material · Kondisi</span><span class="card-value" data-f="mk">—</span></div>
-      </div>
-      <div class="info-text">
-        <h3>Makna filosofis</h3>
-        <p data-f="makna">—</p>
-        <h3>Elemen arsitektur dan ornamen</h3>
-        <p data-f="ornamen">—</p>
-        <div class="bg-foto" hidden>
-          <h3>Foto pendukung</h3>
-          <div class="galeri bg-galeri"></div>
+        <div class="controls bg-controls" hidden>
+          <button class="btn btn-primary bg-rotate" type="button" aria-pressed="true">Putar otomatis</button>
+          <button class="btn btn-ghost bg-reset" type="button">Reset tampilan</button>
         </div>
-      </div>
-      </div>
-    </section>
-
-    <!-- BAGIAN: Rupadatu -->
-    <section id="rupadatu" class="band band-mint bagian" data-bagian="rupadatu">
-      <div class="wrap section-block">
-      <h2>Rupadatu</h2>
-      <p class="lead" data-f="fisik-lead"></p>
-      <div class="viewer-card viewer-card-sm">
-        <model-viewer class="bg-viewer" alt="Model 3D Rupadatu Candi Pawon" camera-controls touch-action="pan-y" exposure="1.1" shadow-intensity="0" interaction-prompt="none" auto-rotate></model-viewer>
-        <div class="empty-state bg-empty">
-          <strong>Model Rupadatu segera ditambahkan</strong>
-          <span>Model bagian ini belum diunggah.</span>
+        <div class="cards cards-4 info-cards">
+          <div class="card"><span class="card-label">Bagian fisik</span><span class="card-value" data-f="fisik">—</span></div>
+          <div class="card"><span class="card-label">Rentang tinggi di model</span><span class="card-value" data-f="tinggi">—</span></div>
+          <div class="card"><span class="card-label">Dimensi (P × L × T)</span><span class="card-value" data-f="dimensi">—</span></div>
+          <div class="card"><span class="card-label">Material · Kondisi</span><span class="card-value" data-f="mk">—</span></div>
         </div>
-        <div class="status bg-status" role="status" hidden>Memuat model…</div>
-      </div>
-      <div class="controls bg-controls" hidden>
-        <button class="btn btn-primary bg-rotate" type="button" aria-pressed="true">Putar otomatis</button>
-        <button class="btn btn-ghost bg-reset" type="button">Reset tampilan</button>
-      </div>
-      <div class="cards cards-4 info-cards">
-        <div class="card"><span class="card-label">Bagian fisik</span><span class="card-value" data-f="fisik">—</span></div>
-        <div class="card"><span class="card-label">Rentang tinggi di model</span><span class="card-value" data-f="tinggi">—</span></div>
-        <div class="card"><span class="card-label">Dimensi (P × L × T)</span><span class="card-value" data-f="dimensi">—</span></div>
-        <div class="card"><span class="card-label">Material · Kondisi</span><span class="card-value" data-f="mk">—</span></div>
-      </div>
-      <div class="info-text">
-        <h3>Makna filosofis</h3>
-        <p data-f="makna">—</p>
-        <h3>Elemen arsitektur dan ornamen</h3>
-        <p data-f="ornamen">—</p>
-        <div class="bg-foto" hidden>
-          <h3>Foto pendukung</h3>
-          <div class="galeri bg-galeri"></div>
+        <div class="info-text">
+          <h3>Makna filosofis</h3>
+          <p data-f="makna">—</p>
+          <h3>Elemen arsitektur dan ornamen</h3>
+          <p data-f="ornamen">—</p>
+          <div class="bg-foto" hidden>
+            <h3>Foto pendukung</h3>
+            <div class="galeri bg-galeri"></div>
+          </div>
         </div>
       </div>
-      </div>
-    </section>
-
-    <!-- BAGIAN: Kamadatu -->
-    <section id="kamadatu" class="band band-white bagian" data-bagian="kamadatu">
-      <div class="wrap section-block">
-      <h2>Kamadatu</h2>
-      <p class="lead" data-f="fisik-lead"></p>
-      <div class="viewer-card viewer-card-sm">
-        <model-viewer class="bg-viewer" alt="Model 3D Kamadatu Candi Pawon" camera-controls touch-action="pan-y" exposure="1.1" shadow-intensity="0" interaction-prompt="none" auto-rotate></model-viewer>
-        <div class="empty-state bg-empty">
-          <strong>Model Kamadatu segera ditambahkan</strong>
-          <span>Model bagian ini belum diunggah.</span>
+      <div class="bagian-panel" data-bagian="rupadatu" hidden>
+        <p class="lead" data-f="fisik-lead"></p>
+        <div class="viewer-card viewer-card-sm">
+          <model-viewer class="bg-viewer" alt="Model 3D Rupadatu Candi Pawon" camera-controls touch-action="pan-y" exposure="1.1" shadow-intensity="0" interaction-prompt="none" auto-rotate></model-viewer>
+          <div class="empty-state bg-empty">
+            <strong>Model Rupadatu segera ditambahkan</strong>
+            <span>Model bagian ini belum diunggah.</span>
+          </div>
+          <div class="status bg-status" role="status" hidden>Memuat model…</div>
         </div>
-        <div class="status bg-status" role="status" hidden>Memuat model…</div>
+        <div class="controls bg-controls" hidden>
+          <button class="btn btn-primary bg-rotate" type="button" aria-pressed="true">Putar otomatis</button>
+          <button class="btn btn-ghost bg-reset" type="button">Reset tampilan</button>
+        </div>
+        <div class="cards cards-4 info-cards">
+          <div class="card"><span class="card-label">Bagian fisik</span><span class="card-value" data-f="fisik">—</span></div>
+          <div class="card"><span class="card-label">Rentang tinggi di model</span><span class="card-value" data-f="tinggi">—</span></div>
+          <div class="card"><span class="card-label">Dimensi (P × L × T)</span><span class="card-value" data-f="dimensi">—</span></div>
+          <div class="card"><span class="card-label">Material · Kondisi</span><span class="card-value" data-f="mk">—</span></div>
+        </div>
+        <div class="info-text">
+          <h3>Makna filosofis</h3>
+          <p data-f="makna">—</p>
+          <h3>Elemen arsitektur dan ornamen</h3>
+          <p data-f="ornamen">—</p>
+          <div class="bg-foto" hidden>
+            <h3>Foto pendukung</h3>
+            <div class="galeri bg-galeri"></div>
+          </div>
+        </div>
       </div>
-      <div class="controls bg-controls" hidden>
-        <button class="btn btn-primary bg-rotate" type="button" aria-pressed="true">Putar otomatis</button>
-        <button class="btn btn-ghost bg-reset" type="button">Reset tampilan</button>
-      </div>
-      <div class="cards cards-4 info-cards">
-        <div class="card"><span class="card-label">Bagian fisik</span><span class="card-value" data-f="fisik">—</span></div>
-        <div class="card"><span class="card-label">Rentang tinggi di model</span><span class="card-value" data-f="tinggi">—</span></div>
-        <div class="card"><span class="card-label">Dimensi (P × L × T)</span><span class="card-value" data-f="dimensi">—</span></div>
-        <div class="card"><span class="card-label">Material · Kondisi</span><span class="card-value" data-f="mk">—</span></div>
-      </div>
-      <div class="info-text">
-        <h3>Makna filosofis</h3>
-        <p data-f="makna">—</p>
-        <h3>Elemen arsitektur dan ornamen</h3>
-        <p data-f="ornamen">—</p>
-        <div class="bg-foto" hidden>
-          <h3>Foto pendukung</h3>
-          <div class="galeri bg-galeri"></div>
+      <div class="bagian-panel" data-bagian="kamadatu" hidden>
+        <p class="lead" data-f="fisik-lead"></p>
+        <div class="viewer-card viewer-card-sm">
+          <model-viewer class="bg-viewer" alt="Model 3D Kamadatu Candi Pawon" camera-controls touch-action="pan-y" exposure="1.1" shadow-intensity="0" interaction-prompt="none" auto-rotate></model-viewer>
+          <div class="empty-state bg-empty">
+            <strong>Model Kamadatu segera ditambahkan</strong>
+            <span>Model bagian ini belum diunggah.</span>
+          </div>
+          <div class="status bg-status" role="status" hidden>Memuat model…</div>
+        </div>
+        <div class="controls bg-controls" hidden>
+          <button class="btn btn-primary bg-rotate" type="button" aria-pressed="true">Putar otomatis</button>
+          <button class="btn btn-ghost bg-reset" type="button">Reset tampilan</button>
+        </div>
+        <div class="cards cards-4 info-cards">
+          <div class="card"><span class="card-label">Bagian fisik</span><span class="card-value" data-f="fisik">—</span></div>
+          <div class="card"><span class="card-label">Rentang tinggi di model</span><span class="card-value" data-f="tinggi">—</span></div>
+          <div class="card"><span class="card-label">Dimensi (P × L × T)</span><span class="card-value" data-f="dimensi">—</span></div>
+          <div class="card"><span class="card-label">Material · Kondisi</span><span class="card-value" data-f="mk">—</span></div>
+        </div>
+        <div class="info-text">
+          <h3>Makna filosofis</h3>
+          <p data-f="makna">—</p>
+          <h3>Elemen arsitektur dan ornamen</h3>
+          <p data-f="ornamen">—</p>
+          <div class="bg-foto" hidden>
+            <h3>Foto pendukung</h3>
+            <div class="galeri bg-galeri"></div>
+          </div>
         </div>
       </div>
       </div>
@@ -339,12 +334,6 @@
         </div>
       </div>
     </div>
-    </section>
-    <section class="band band-white" id="referensi-bagian" hidden>
-      <div class="wrap section-block">
-        <h2>Referensi keterangan bagian candi</h2>
-        <ul id="ref-list" class="ref-list"></ul>
-      </div>
     </section>
   </main>
 
